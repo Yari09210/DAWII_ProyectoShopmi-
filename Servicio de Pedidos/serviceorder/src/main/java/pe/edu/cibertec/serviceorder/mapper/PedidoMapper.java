@@ -25,6 +25,7 @@ public class PedidoMapper {
         dto.setCodPedido(pedido.getCodpedido());
         dto.setFecPed(pedido.getFecped());
         dto.setCliente(cliente);
+        dto.setCodEstado(pedido.getCodEstado());
         dto.setPrecioTotal(pedido.getPreciototal());
         return dto;
     }

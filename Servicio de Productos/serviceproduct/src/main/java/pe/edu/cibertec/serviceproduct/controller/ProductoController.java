@@ -80,7 +80,7 @@ public class ProductoController {
         return ResponseEntity.ok(listaProductos);
     }
 
-    @GetMapping("/ObtenerProductosPorId")
+    @PostMapping("/ObtenerProductosPorId")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos) {
         List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
         List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
@@ -130,9 +130,6 @@ public class ProductoController {
     public ResponseEntity<String> registrarProducto(@RequestPart("producto") ProductoRequestDTO productoForm,
                                                     @RequestPart(value = "imagen", required = false) MultipartFile imagen){
         try {
-            if (productoForm == null) {
-                return ResponseEntity.badRequest().body("¡Error! Ingrese datos válidos.");
-            }
             String nombreArchivo = null;
 
             if (imagen != null && !imagen.isEmpty()) {
@@ -157,9 +154,6 @@ public class ProductoController {
                                                      @RequestPart("producto") ProductoRequestDTO productoForm,
                                                      @RequestParam(value = "imagen", required = false) MultipartFile imagen){
         try {
-            if (productoForm == null) {
-                return ResponseEntity.badRequest().body("¡Error! Ingrese datos válidos.");
-            }
             Producto productoExistente = productoService.buscarProductoPorId(codProducto).orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
             String nombreArchivo = productoExistente.getImgproducto();

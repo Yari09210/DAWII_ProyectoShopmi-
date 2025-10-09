@@ -8,11 +8,12 @@ spring:
   cloud:
     gateway:
       routes:
-        - id: serviceautenticacion
+        - id: security
           uri: http://localhost:8081
           predicates:
-            - Path=/autenticacion/**
-          filters: []
+            - Path=/auth/**, /users/**
+          filters:
+            - StripPrefix=0
 
         - id: servicecategorias
           uri: http://localhost:8082
@@ -26,14 +27,37 @@ spring:
             - Path=/marcas/**
           filters: [ ]
 
-        - id: serviceorder
+        - id: serviceproduct
           uri: http://localhost:8083
           predicates:
-            - Path=/pedidos/**
-          filters: []
+            - Path=/productos/**
+          filters:
+            - StripPrefix=0
 
-        - id: serviceproduct
+        - id: serviceorder
           uri: http://localhost:8084
           predicates:
-            - Path=/productos/**
-          filters: []
+            - Path=/pedidos/**
+          filters:
+            - StripPrefix=0
+
+        - id: imagenesproductos
+          uri: http://localhost:8083
+          predicates:
+            - Path=/imagenes/productos
+          filters:
+            - StripPrefix=0
+
+        - id: imagenescategorias
+          uri: http://localhost:8082
+          predicates:
+            - Path=/imagenes/categorias/**
+          filters:
+            - StripPrefix=0
+
+        - id: imagenesmarcas
+          uri: http://localhost:8082
+          predicates:
+            - Path=/imagenes/marcas/**
+          filters:
+            - StripPrefix=0
