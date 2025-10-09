@@ -1,0 +1,8 @@
+package pe.edu.cibertec.servicecatalog.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import pe.edu.cibertec.servicecatalog.entity.Marca;
+
+public interface MarcaRepository extends JpaRepository<Marca, Long> {
+    boolean existsByNombre(String nombre);
+}
