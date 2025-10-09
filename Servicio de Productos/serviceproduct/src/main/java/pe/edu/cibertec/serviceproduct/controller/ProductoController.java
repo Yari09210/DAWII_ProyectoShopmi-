@@ -1,10 +1,8 @@
 package pe.edu.cibertec.serviceproduct.controller;
 
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -128,9 +126,9 @@ public class ProductoController {
     }
 
     //Guardar producto nuevo
-    @PostMapping("/RegistrarProducto")
+    @PostMapping( value = "/RegistrarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> registrarProducto(@RequestPart("producto") ProductoRequestDTO productoForm,
-                                                    @RequestParam(value = "imagen", required = false) MultipartFile imagen){
+                                                    @RequestPart(value = "imagen", required = false) MultipartFile imagen){
         try {
             if (productoForm == null) {
                 return ResponseEntity.badRequest().body("¡Error! Ingrese datos válidos.");
@@ -154,7 +152,7 @@ public class ProductoController {
     }
 
     //Actualizar un producto por su Id
-    @PutMapping("/ActualizarProducto/{codProducto}")
+    @PutMapping( value = "/ActualizarProducto/{codProducto}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE )
     public ResponseEntity<String> actualizarProducto(@PathVariable Long codProducto,
                                                      @RequestPart("producto") ProductoRequestDTO productoForm,
                                                      @RequestParam(value = "imagen", required = false) MultipartFile imagen){
