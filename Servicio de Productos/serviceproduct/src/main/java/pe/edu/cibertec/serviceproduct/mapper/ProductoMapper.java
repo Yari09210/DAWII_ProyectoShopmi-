@@ -1,6 +1,6 @@
 package pe.edu.cibertec.serviceproduct.mapper;
 
-import pe.edu.cibertec.commondto.dto.ProductoFormRequestDTO;
+import pe.edu.cibertec.commondto.dto.ProductoRequestDTO;
 import pe.edu.cibertec.commondto.dto.ProductoResponseDTO;
 import pe.edu.cibertec.serviceproduct.model.Producto;
 
@@ -20,7 +20,7 @@ public class ProductoMapper {
         return dto;
     }
 
-    public static Producto requestDTOToEntity(ProductoFormRequestDTO productoForm, String nombreArchivo){
+    public static Producto requestDTOToEntity(ProductoRequestDTO productoForm, String nombreArchivo){
         Producto producto = new Producto();
         producto.setNomproducto(productoForm.getNomProducto());
         producto.setDescripcion(productoForm.getDescripcion());

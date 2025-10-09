@@ -1,8 +1,6 @@
 package pe.edu.cibertec.commondto.dto;
 
-import org.springframework.web.multipart.MultipartFile;
-
-public class ProductoFormRequestDTO {
+public class ProductoRequestDTO {
 
     private Long codProducto;
     private String nomProducto;
@@ -12,10 +10,9 @@ public class ProductoFormRequestDTO {
     private Boolean estProducto;
     private Long codCategoria;
     private Long codMarca;
-    private MultipartFile imgProducto; // Archivo subido
     private String imgActual;
 
-    public ProductoFormRequestDTO(Long codProducto, String nomProducto, String descripcion, Double preUni, Integer stock, Boolean estProducto, Long codCategoria, Long codMarca, MultipartFile imgProducto, String imgActual) {
+    public ProductoRequestDTO(Long codProducto, String nomProducto, String descripcion, Double preUni, Integer stock, Boolean estProducto, Long codCategoria, Long codMarca, String imgActual) {
         this.codProducto = codProducto;
         this.nomProducto = nomProducto;
         this.descripcion = descripcion;
@@ -24,11 +21,10 @@ public class ProductoFormRequestDTO {
         this.estProducto = estProducto;
         this.codCategoria = codCategoria;
         this.codMarca = codMarca;
-        this.imgProducto = imgProducto;
         this.imgActual = imgActual;
     }
 
-    public ProductoFormRequestDTO() {
+    public ProductoRequestDTO() {
     }
 
     public Long getCodProducto() {
@@ -93,14 +89,6 @@ public class ProductoFormRequestDTO {
 
     public void setCodMarca(Long codMarca) {
         this.codMarca = codMarca;
-    }
-
-    public MultipartFile getImgProducto() {
-        return imgProducto;
-    }
-
-    public void setImgProducto(MultipartFile imgProducto) {
-        this.imgProducto = imgProducto;
     }
 
     public String getImgActual() {

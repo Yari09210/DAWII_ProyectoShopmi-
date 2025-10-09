@@ -1,9 +1,13 @@
 package pe.edu.cibertec.serviceproduct.controller;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import pe.edu.cibertec.commondto.dto.*;
 import pe.edu.cibertec.serviceproduct.feign.CategoriaClient;
 import pe.edu.cibertec.serviceproduct.feign.MarcaClient;
@@ -125,12 +129,21 @@ public class ProductoController {
 
     //Guardar producto nuevo
     @PostMapping("/RegistrarProducto")
-    public ResponseEntity<String> registrarProducto(@ModelAttribute ProductoFormRequestDTO productoForm){
+    public ResponseEntity<String> registrarProducto(@RequestPart("producto") ProductoRequestDTO productoForm,
+                                                    @RequestParam(value = "imagen", required = false) MultipartFile imagen){
         try {
             if (productoForm == null) {
                 return ResponseEntity.badRequest().body("¡Error! Ingrese datos válidos.");
             }
-            String nombreArchivo = fileStorageHandler.guardarImagen(productoForm.getImgProducto());
+            String nombreArchivo = null;
+
+            if (imagen != null && !imagen.isEmpty()) {
+                nombreArchivo = fileStorageHandler.guardarImagen(imagen);
+            } else {
+                // Si no se envía imagen nueva, usa la existente
+                nombreArchivo = productoForm.getImgActual();
+            }
+
             productoService.guardarProducto(ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo));
             return ResponseEntity.ok("Producto registrado exitosamente");
         } catch (Exception e) {
@@ -142,22 +155,26 @@ public class ProductoController {
 
     //Actualizar un producto por su Id
     @PutMapping("/ActualizarProducto/{codProducto}")
-    public ResponseEntity<String> actualizarProducto(@PathVariable Long codProducto, @ModelAttribute ProductoFormRequestDTO productoForm){
+    public ResponseEntity<String> actualizarProducto(@PathVariable Long codProducto,
+                                                     @RequestPart("producto") ProductoRequestDTO productoForm,
+                                                     @RequestParam(value = "imagen", required = false) MultipartFile imagen){
         try {
             if (productoForm == null) {
                 return ResponseEntity.badRequest().body("¡Error! Ingrese datos válidos.");
             }
             Producto productoExistente = productoService.buscarProductoPorId(codProducto).orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+
             String nombreArchivo = productoExistente.getImgproducto();
 
-            if(productoForm.getImgProducto() != null && !productoForm.getImgProducto().isEmpty()){
+            if (imagen != null && !imagen.isEmpty()) {
                 fileStorageHandler.eliminarImagen(productoExistente.getImgproducto());
-                nombreArchivo = fileStorageHandler.guardarImagen(productoForm.getImgProducto());
+                nombreArchivo = fileStorageHandler.guardarImagen(imagen);
             }
 
             Producto productoActualizar = ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo);
             productoService.actualizarProducto(codProducto, productoActualizar);
             return ResponseEntity.ok("Producto actualizado exitosamente");
+
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
