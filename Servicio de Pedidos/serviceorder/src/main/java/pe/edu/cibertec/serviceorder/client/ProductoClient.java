@@ -5,11 +5,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import pe.edu.cibertec.commondto.dto.ProductoResponseDTO;
+import pe.edu.cibertec.serviceorder.config.FeignClientConfig;
 import java.util.List;
 
-@FeignClient( name = "serviceproduct", url = "http://localhost:8082/productos")
+@FeignClient( name = "serviceproduct",
+              url = "http://localhost:8082/productos",
+              configuration = FeignClientConfig.class)
 public interface ProductoClient {
 
-    @GetMapping("/obtenerProductosPorId")
-    ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> ids);
+    @GetMapping("/ObtenerProductosPorId")
+    ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos);
 }

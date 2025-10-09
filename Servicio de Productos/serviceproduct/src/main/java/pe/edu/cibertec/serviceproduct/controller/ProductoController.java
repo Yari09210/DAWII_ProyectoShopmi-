@@ -4,8 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.cibertec.commondto.dto.ProductoFormRequestDTO;
-import pe.edu.cibertec.commondto.dto.ProductoResponseDTO;
+import pe.edu.cibertec.commondto.dto.*;
 import pe.edu.cibertec.serviceproduct.feign.CategoriaClient;
 import pe.edu.cibertec.serviceproduct.feign.MarcaClient;
 import pe.edu.cibertec.serviceproduct.handler.FileStorageHandler;
@@ -37,9 +36,20 @@ public class ProductoController {
 
     @GetMapping("/ListarPorCategoria/{codCategoria}")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorCategoria(@PathVariable Long codCategoria){
+        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
+        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
+
         List<ProductoResponseDTO> listaProductos = productoService.obtenerProductosPorCategoria(codCategoria).stream().map(producto -> {
-                                                   String nomCategoria = categoriaClient.buscarCategoria(producto.getCodcategoria()).getBody().getNomcategoria();
-                                                   String nombreMarca = marcaClient.buscarMarca(producto.getCodmarca()).getBody().getNombremarca();
+                                                   String nomCategoria = listaCategorias.stream()
+                                                            .filter(cat -> cat.getValue().equals(producto.getCodcategoria()))
+                                                            .map(SelectResponseDTO::getName)
+                                                            .findFirst()
+                                                            .orElse("Sin categoría");
+                                                   String nombreMarca = listaMarcas.stream()
+                                                            .filter(mar -> mar.getValue().equals(producto.getCodmarca()))
+                                                            .map(SelectResponseDTO::getName)
+                                                            .findFirst()
+                                                            .orElse("Sin marca");
                                                    return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
         }).toList();
 
@@ -48,26 +58,69 @@ public class ProductoController {
 
     @GetMapping("/ListarTop5ProductosMasBaratos")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerTop5ProductosMasBaratos(){
+        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
+        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
+
         List<ProductoResponseDTO> listaProductos = productoService.obtenerTop5ProductosMasBaratos().stream().map(producto -> {
-            String nomCategoria = categoriaClient.buscarCategoria(producto.getCodcategoria()).getBody().getNomcategoria();
-            String nombreMarca = marcaClient.buscarMarca(producto.getCodmarca()).getBody().getNombremarca();
-            return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
+                             String nomCategoria = listaCategorias.stream()
+                                        .filter(cat -> cat.getValue().equals(producto.getCodcategoria()))
+                                        .map(SelectResponseDTO::getName)
+                                        .findFirst()
+                                        .orElse("Sin categoría");
+                             String nombreMarca = listaMarcas.stream()
+                                        .filter(mar -> mar.getValue().equals(producto.getCodmarca()))
+                                        .map(SelectResponseDTO::getName)
+                                        .findFirst()
+                                        .orElse("Sin marca");
+                                return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
         }).toList();
+
+        return ResponseEntity.ok(listaProductos);
+    }
+
+    @GetMapping("/ObtenerProductosPorId")
+    public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos) {
+        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
+        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
+
+        List<ProductoResponseDTO> listaProductos = productoService.buscarProductosPorId(codProductos).stream().map(producto -> {
+                            String nomCategoria = listaCategorias.stream()
+                                    .filter(cat -> cat.getValue().equals(producto.getCodcategoria()))
+                                    .map(SelectResponseDTO::getName)
+                                    .findFirst()
+                                    .orElse("Sin categoría");
+                            String nombreMarca = listaMarcas.stream()
+                                    .filter(mar -> mar.getValue().equals(producto.getCodmarca()))
+                                    .map(SelectResponseDTO::getName)
+                                    .findFirst()
+                                    .orElse("Sin marca");
+                             return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
+        }).toList();
+
         return ResponseEntity.ok(listaProductos);
     }
 
     //Obtener un producto por su Id
     @GetMapping("/ObtenerProducto/{codProducto}")
     public ResponseEntity<ProductoResponseDTO> obtenerProducto(@PathVariable Long codProducto) {
-        Optional<Producto> producto = productoService.buscarProductoPorId(codProducto);
+        Optional<Producto> productoOpt = productoService.buscarProductoPorId(codProducto);
 
-        if(producto.isEmpty()){
+        if(productoOpt.isEmpty()){
             return ResponseEntity.notFound().build();
         }
+        Producto producto = productoOpt.get();
 
-        String nomCategoria = categoriaClient.buscarCategoria(producto.get().getCodcategoria()).getBody().getNomcategoria();
-        String nombreMarca = marcaClient.buscarMarca(producto.get().getCodmarca()).getBody().getNombremarca();
-        return ResponseEntity.ok(ProductoMapper.entityToResponseDTO(producto.get(), nomCategoria, nombreMarca));
+        String nomCategoria = Optional.ofNullable(categoriaClient.buscarCategoria(producto.getCodcategoria()))
+                .map(ResponseEntity::getBody)
+                .map(CategoriaResponseDTO::getNomcategoria)
+                .orElse("Categoría desconocida");
+
+        String nombreMarca = Optional.ofNullable(marcaClient.buscarMarca(producto.getCodmarca()))
+                .map(ResponseEntity::getBody)
+                .map(MarcaResponseDTO::getNombremarca)
+                .orElse("Marca desconocida");
+
+        return ResponseEntity.ok(ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca));
     }
 
     //Guardar producto nuevo
@@ -80,7 +133,6 @@ public class ProductoController {
             String nombreArchivo = fileStorageHandler.guardarImagen(productoForm.getImgProducto());
             productoService.guardarProducto(ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo));
             return ResponseEntity.ok("Producto registrado exitosamente");
-
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
@@ -106,7 +158,6 @@ public class ProductoController {
             Producto productoActualizar = ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo);
             productoService.actualizarProducto(codProducto, productoActualizar);
             return ResponseEntity.ok("Producto actualizado exitosamente");
-
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()

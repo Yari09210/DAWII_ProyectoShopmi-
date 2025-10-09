@@ -27,7 +27,7 @@
         </processorPath>
         <module name="serviceauthentication" />
       </profile>
-      <profile name="Annotation profile for serviceproduct" enabled="true">
+      <profile name="Annotation profile for serviceorder" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />

@@ -10,4 +10,5 @@ import java.util.List;
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
     List<Producto> findByCodcategoria(Long codcategoria);
     List<Producto> findTop5ByOrderByPreuniAsc();
+    List<Producto> findByCodproductoIn(List<Long> codproductos);
 }

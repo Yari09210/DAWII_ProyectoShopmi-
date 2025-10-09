@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import pe.edu.cibertec.serviceproduct.model.Producto;
 import pe.edu.cibertec.serviceproduct.repository.ProductoRepository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +32,10 @@ public class ProductoService {
 
     public Optional<Producto> buscarProductoPorId(Long id){
         return productoRepository.findById(id);
+    }
+
+    public List<Producto> buscarProductosPorId(List<Long> ids){
+        return productoRepository.findByCodproductoIn(ids);
     }
 
     public Producto actualizarProducto(Long id, Producto producto){

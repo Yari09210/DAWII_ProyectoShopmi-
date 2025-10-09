@@ -114,7 +114,7 @@ public class PedidoController {
             if(eliminado){
                 return ResponseEntity.ok(Map.of("mensaje", "Éxito! Pedido desactivado"));
             } else {
-                return ResponseEntity.badRequest().body(Map.of("mensaje", "Error! Pedido ya está desactivado"));
+                return ResponseEntity.badRequest().body(Map.of("mensaje", "¡Error! Pedido ya está desactivado"));
             }
         } catch(EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
