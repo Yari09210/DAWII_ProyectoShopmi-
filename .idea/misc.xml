@@ -13,6 +13,7 @@
         <option value="$PROJECT_DIR$/Servicio de Autenticacion/serviceauthentication/pom.xml" />
         <option value="$PROJECT_DIR$/Servicio Gateway/gateway-service/pom.xml" />
         <option value="$PROJECT_DIR$/Servicio de Autenticacion/Security/pom.xml" />
+        <option value="$PROJECT_DIR$/Servicio de Pagos/servicepayment/pom.xml" />
       </list>
     </option>
   </component>

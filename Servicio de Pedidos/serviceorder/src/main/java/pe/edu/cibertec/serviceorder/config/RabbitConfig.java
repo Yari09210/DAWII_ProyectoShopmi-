@@ -13,6 +13,9 @@ public class RabbitConfig {
     @Value("${app.queue.name:newQueue}")
     private String queueName;
 
+    @Value("${app.queue.pagos:paymentQueue}")
+    private String pagosQueue;
+
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();
@@ -21,5 +24,10 @@ public class RabbitConfig {
     @Bean
     public Queue firstQueue(){
         return new Queue(queueName, true);
+    }
+
+    @Bean
+    public Queue secondQueue(){
+        return new Queue(pagosQueue, true);
     }
 }

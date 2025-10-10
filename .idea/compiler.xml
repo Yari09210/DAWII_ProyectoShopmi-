@@ -27,7 +27,7 @@
         </processorPath>
         <module name="serviceauthentication" />
       </profile>
-      <profile name="Annotation profile for serviceorder" enabled="true">
+      <profile name="Annotation profile for servicepayment" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -35,6 +35,7 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
         </processorPath>
         <module name="servicecatalog" />
+        <module name="servicepayment" />
         <module name="serviceproduct" />
         <module name="serviceorder" />
       </profile>
@@ -51,6 +52,7 @@
       <module name="serviceauthentication" options="-parameters" />
       <module name="servicecatalog" options="-parameters" />
       <module name="serviceorder" options="-parameters" />
+      <module name="servicepayment" options="-parameters" />
       <module name="serviceproduct" options="-parameters" />
     </option>
   </component>
