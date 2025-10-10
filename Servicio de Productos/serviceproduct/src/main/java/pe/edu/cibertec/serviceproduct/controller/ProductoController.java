@@ -1,7 +1,9 @@
 package pe.edu.cibertec.serviceproduct.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,7 @@ import pe.edu.cibertec.serviceproduct.mapper.ProductoMapper;
 import pe.edu.cibertec.serviceproduct.model.Producto;
 import pe.edu.cibertec.serviceproduct.service.ProductoService;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -126,20 +129,24 @@ public class ProductoController {
     }
 
     //Guardar producto nuevo
-    @PostMapping( value = "/RegistrarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<String> registrarProducto(@RequestPart("producto") ProductoRequestDTO productoForm,
-                                                    @RequestPart(value = "imagen", required = false) MultipartFile imagen){
+    @PostMapping(value = "/RegistrarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> registrarProducto(
+            @RequestPart("producto") String productoJson,
+            @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
         try {
-            String nombreArchivo = null;
+            ObjectMapper objectMapper = new ObjectMapper();
+            ProductoRequestDTO productoForm = objectMapper.readValue(productoJson, ProductoRequestDTO.class);
+
+            String nombreArchivo;
 
             if (imagen != null && !imagen.isEmpty()) {
                 nombreArchivo = fileStorageHandler.guardarImagen(imagen);
             } else {
-                // Si no se envía imagen nueva, usa la existente
                 nombreArchivo = productoForm.getImgActual();
             }
 
             productoService.guardarProducto(ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo));
+
             return ResponseEntity.ok("Producto registrado exitosamente");
         } catch (Exception e) {
             e.printStackTrace();
@@ -149,12 +156,17 @@ public class ProductoController {
     }
 
     //Actualizar un producto por su Id
-    @PutMapping( value = "/ActualizarProducto/{codProducto}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE )
-    public ResponseEntity<String> actualizarProducto(@PathVariable Long codProducto,
-                                                     @RequestPart("producto") ProductoRequestDTO productoForm,
-                                                     @RequestParam(value = "imagen", required = false) MultipartFile imagen){
+    @PutMapping(value = "/ActualizarProducto/{codProducto}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> actualizarProducto(
+            @PathVariable Long codProducto,
+            @RequestPart("producto") String productoJson,
+            @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
         try {
-            Producto productoExistente = productoService.buscarProductoPorId(codProducto).orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+            ObjectMapper objectMapper = new ObjectMapper();
+            ProductoRequestDTO productoForm = objectMapper.readValue(productoJson, ProductoRequestDTO.class);
+
+            Producto productoExistente = productoService.buscarProductoPorId(codProducto)
+                    .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
             String nombreArchivo = productoExistente.getImgproducto();
 
@@ -165,8 +177,8 @@ public class ProductoController {
 
             Producto productoActualizar = ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo);
             productoService.actualizarProducto(codProducto, productoActualizar);
-            return ResponseEntity.ok("Producto actualizado exitosamente");
 
+            return ResponseEntity.ok("Producto actualizado exitosamente");
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
@@ -176,8 +188,14 @@ public class ProductoController {
 
     //Desactivar estado(Habilitado - Deshabilitado) de un producto por su Id
     @DeleteMapping("/CambiarEstadoProducto/{codProducto}")
-    public ResponseEntity<Void> cambiarEstadoProducto(@PathVariable Long codProducto){
+    public ResponseEntity<Map<String, String>> cambiarEstadoProducto(@PathVariable Long codProducto) {
         boolean resultado = productoService.cambiarEstadoProducto(codProducto);
-        return resultado ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+
+        if (resultado) {
+            return ResponseEntity.ok(Map.of("mensaje", "Estado del producto actualizado correctamente"));
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Producto no encontrado"));
+        }
     }
 }

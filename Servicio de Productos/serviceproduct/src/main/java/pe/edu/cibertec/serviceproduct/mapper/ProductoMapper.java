@@ -6,7 +6,7 @@ import pe.edu.cibertec.serviceproduct.model.Producto;
 
 public class ProductoMapper {
 
-    public static ProductoResponseDTO entityToResponseDTO(Producto producto, String nomCategoria, String nombreMarca){
+    public static ProductoResponseDTO entityToResponseDTO(Producto producto, String nomCategoria, String nombreMarca) {
         ProductoResponseDTO dto = new ProductoResponseDTO();
         dto.setCodProducto(producto.getCodproducto());
         dto.setImgProducto(producto.getImgproducto());
@@ -20,8 +20,15 @@ public class ProductoMapper {
         return dto;
     }
 
-    public static Producto requestDTOToEntity(ProductoRequestDTO productoForm, String nombreArchivo){
+    public static Producto requestDTOToEntity(ProductoRequestDTO productoForm, String nombreArchivo) {
+        return requestDTOToEntity(productoForm, nombreArchivo, null);
+    }
+
+    public static Producto requestDTOToEntity(ProductoRequestDTO productoForm, String nombreArchivo, Long codProducto){
         Producto producto = new Producto();
+        if (codProducto != null) {
+            producto.setCodproducto(codProducto);
+        }
         producto.setNomproducto(productoForm.getNomProducto());
         producto.setDescripcion(productoForm.getDescripcion());
         producto.setPreuni(productoForm.getPreUni());

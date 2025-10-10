@@ -9,7 +9,7 @@ import pe.edu.cibertec.serviceorder.config.FeignClientConfig;
 import java.util.List;
 
 @FeignClient( name = "serviceproduct",
-              url = "http://localhost:8083/productos",
+              url = "http://localhost:8084/productos",
               configuration = FeignClientConfig.class)
 public interface ProductoClient {
 

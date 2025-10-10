@@ -2,7 +2,6 @@ package pe.edu.cibertec.commondto.dto;
 
 public class ProductoRequestDTO {
 
-    private Long codProducto;
     private String nomProducto;
     private String descripcion;
     private Double preUni;
@@ -12,8 +11,7 @@ public class ProductoRequestDTO {
     private Long codMarca;
     private String imgActual;
 
-    public ProductoRequestDTO(Long codProducto, String nomProducto, String descripcion, Double preUni, Integer stock, Boolean estProducto, Long codCategoria, Long codMarca, String imgActual) {
-        this.codProducto = codProducto;
+    public ProductoRequestDTO(String nomProducto, String descripcion, Double preUni, Integer stock, Boolean estProducto, Long codCategoria, Long codMarca, String imgActual) {
         this.nomProducto = nomProducto;
         this.descripcion = descripcion;
         this.preUni = preUni;
@@ -25,14 +23,6 @@ public class ProductoRequestDTO {
     }
 
     public ProductoRequestDTO() {
-    }
-
-    public Long getCodProducto() {
-        return codProducto;
-    }
-
-    public void setCodProducto(Long codProducto) {
-        this.codProducto = codProducto;
     }
 
     public String getNomProducto() {

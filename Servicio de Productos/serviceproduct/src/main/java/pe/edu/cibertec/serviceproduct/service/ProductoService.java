@@ -26,7 +26,8 @@ public class ProductoService {
         return productoRepository.findTop5ByOrderByPreuniAsc();
     }
 
-    public Producto guardarProducto(Producto producto){
+    public Producto guardarProducto(Producto producto) {
+        producto.setFechacreacion(LocalDateTime.now());
         return productoRepository.save(producto);
     }
 
