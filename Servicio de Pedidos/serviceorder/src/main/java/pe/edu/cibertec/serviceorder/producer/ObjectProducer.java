@@ -7,7 +7,6 @@ import java.util.Map;
 
 @Service
 public class ObjectProducer {
-
     private final RabbitTemplate rabbitTemplate;
 
     public ObjectProducer(RabbitTemplate rabbitTemplate) {

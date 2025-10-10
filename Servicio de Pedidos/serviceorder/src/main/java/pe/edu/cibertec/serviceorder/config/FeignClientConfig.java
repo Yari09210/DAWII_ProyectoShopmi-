@@ -25,11 +25,9 @@ public class FeignClientConfig {
                 if (authentication != null) {
                     Object creds = authentication.getCredentials();
                     if (creds instanceof String token && StringUtils.hasText(token)) {
-                        // Si en tu app el token ya está en credentials como "eyJ..."
                         template.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
                         return;
                     }
-                    // A veces credentials == null porque en JwtAuthFilter dejamos credentials null.
                 }
 
                 // 2) Fallback: copiar header Authorization del HttpServletRequest actual
@@ -42,8 +40,6 @@ public class FeignClientConfig {
                         return;
                     }
                 }
-
-                // 3) Opcional: no hacer nada si no encontramos token
             }
         };
     }

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
+import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -19,11 +20,18 @@ public class UserController {
     private RoleService roleService;
 
     @GetMapping("/findById/{id}")
-    public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id){
+    public ResponseEntity<List<UsuarioResponseDTO>> findById(@PathVariable Long id){
+        List<UsuarioResponseDTO> usersList = appUserService.findAll().stream()
+                                                            .map(UserMapper::convertToDTO).toList();
+        return ResponseEntity.ok(usersList);
+    }
+
+    @GetMapping("/findAll")
+    public ResponseEntity<UsuarioResponseDTO> findAll(@PathVariable Long id){
         return appUserService.findById(id)
-                             .map(UserMapper::convertToDTO)
-                             .map(ResponseEntity::ok)
-                             .orElse(ResponseEntity.notFound().build());
+                .map(UserMapper::convertToDTO)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     // Habilitar / Deshabilitar usuario

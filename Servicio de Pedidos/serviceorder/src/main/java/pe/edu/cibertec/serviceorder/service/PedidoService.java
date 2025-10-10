@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import pe.edu.cibertec.serviceorder.client.ProductoClient;
 import pe.edu.cibertec.serviceorder.model.DetallePedido;
 import pe.edu.cibertec.serviceorder.model.DetallePedidoId;
 import pe.edu.cibertec.serviceorder.model.Pedido;
@@ -26,9 +27,15 @@ public class PedidoService {
     private DetallePedidoRepository detallePedidoRepository;
     @Autowired
     private ObjectProducer objectProducer;
+    @Autowired
+    private ProductoClient productoClient;
 
-    public List<Pedido> findAll(){
+    public List<Pedido> listarPedidos(){
         return pedidoRepository.findAll();
+    }
+
+    public List<Pedido> obtenerPedidosPorUsuario(Long codUsuario){
+        return pedidoRepository.findBycodusuario(codUsuario);
     }
 
     public Optional<Pedido> obtenerPedido(Long codPedido){
@@ -37,11 +44,28 @@ public class PedidoService {
 
     @Transactional
     public Pedido crearPedido(Pedido pedido, List<DetallePedido> detalles){
-        Pedido saved = pedidoRepository.save(pedido);
+
+        for(DetallePedido detalle : detalles){
+            Long codProducto = detalle.getId().getCodproducto();
+            int cantidad = detalle.getCantidad();
+
+            Boolean stockDisponible;
+            try{
+                stockDisponible = productoClient.verificarStockProducto(codProducto, cantidad);
+            } catch (Exception e) {
+                throw new RuntimeException("Error al verificar el stock del producto " + codProducto);
+            }
+
+            if (Boolean.FALSE.equals(stockDisponible)) {
+                throw new IllegalArgumentException("Stock insuficiente para el producto " + codProducto);
+            }
+        }
+
+        Pedido creado = pedidoRepository.save(pedido);
 
         for(DetallePedido detalle : detalles){
             DetallePedidoId id = new DetallePedidoId();
-            id.setCodpedido(saved.getCodpedido());
+            id.setCodpedido(creado.getCodpedido());
             id.setCodproducto(detalle.getId().getCodproducto());
             detalle.setId(id);
             detallePedidoRepository.save(detalle);
@@ -60,8 +84,7 @@ public class PedidoService {
                 objectProducer.sendUserEvent(productos);
             }
         });
-
-        return saved;
+        return creado;
     }
 
     public Pedido actualizarPedido(Long codPedido, Long codEstado){

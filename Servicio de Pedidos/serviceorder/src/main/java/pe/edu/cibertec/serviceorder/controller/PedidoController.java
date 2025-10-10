@@ -2,6 +2,7 @@ package pe.edu.cibertec.serviceorder.controller;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.cibertec.commondto.dto.*;
@@ -36,28 +37,61 @@ public class PedidoController {
 
     @GetMapping("/ListarPedidos")
     public ResponseEntity<List<PedidoResponseDTO>> listarPedidos(){
-        List<Pedido> listaPedidos = pedidoService.findAll();
+        List<Pedido> listaPedidos = pedidoService.listarPedidos();
+        List<UsuarioResponseDTO> listaUsuarios = usuarioClient.findAll().getBody();
+
         List<PedidoResponseDTO> response = listaPedidos.stream()
                                             .map(obj -> {
-                                                UsuarioResponseDTO usuario = usuarioClient.findById(obj.getCodusuario()).getBody();
-                                                String nombreCompleto = usuario.getNombre() + " " + usuario.getApellido();
+                                                UsuarioResponseDTO usuario = listaUsuarios.stream()
+                                                        .filter(u -> u.getId().equals(obj.getCodusuario()))
+                                                        .findFirst()
+                                                        .orElse(null);
+
+                                                String nombreCompleto = (usuario != null)
+                                                        ? usuario.getNombre() + " " + usuario.getApellido()
+                                                        : "Usuario desconocido";
+
                                                 String nombreEstado = estadoPedidoService.findById(obj.getCodEstado())
                                                         .map(EstadoPedido::getNomEstado)
                                                         .orElse("Desconocido");
+
                                                 int cantidadTotal = detallePedidoService.getCantidadTotalByPedido(obj.getCodpedido());
+
                                                 return PedidoMapper.entityToResponseDto(obj, nombreCompleto, nombreEstado, cantidadTotal);
                                             }).toList();
 
         return ResponseEntity.ok(response);
     }
 
-    //Traer proyecto de Yari
+    @GetMapping("/ObtenerPedidos/{codUsuario}")
+    public ResponseEntity<List<PedidoResponseDTO>> obtenerPedidosPorUsuario(@PathVariable Long codUsuario){
+        List<Pedido> listaPedidos = pedidoService.obtenerPedidosPorUsuario(codUsuario);
+        UsuarioResponseDTO usuario = usuarioClient.findById(codUsuario).getBody();
+        String nombreCompleto = (usuario != null)
+                                ? usuario.getNombre() + " " + usuario.getApellido()
+                                : "Usuario desconocido";
+
+        List<PedidoResponseDTO> response = listaPedidos.stream()
+                .map(obj -> {
+                    String nombreEstado = estadoPedidoService.findById(obj.getCodEstado())
+                            .map(EstadoPedido::getNomEstado)
+                            .orElse("Desconocido");
+
+                    int cantidadTotal = detallePedidoService.getCantidadTotalByPedido(obj.getCodpedido());
+
+                    return PedidoMapper.entityToResponseDto(obj, nombreCompleto, nombreEstado, cantidadTotal);
+                }).toList();
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/ObtenerPedido/{codPedido}")
     public ResponseEntity<PedidoDetalleResponseDTO> obtenerPedido(@PathVariable Long codPedido){
         PedidoOneResponseDTO pedido = pedidoService.obtenerPedido(codPedido)
                                                             .map(obj -> {
                                                                 UsuarioResponseDTO usuario = usuarioClient.findById(obj.getCodusuario()).getBody();
-                                                                String nombreCompleto = usuario.getNombre() + " " + usuario.getApellido();
+                                                                String nombreCompleto = (usuario != null)
+                                                                                        ? usuario.getNombre() + " " + usuario.getApellido()
+                                                                                        : "Usuario desconocido";
                                                                 return PedidoMapper.entityToOneResponseDto(obj, nombreCompleto);
                                                             })
                                                             .orElseThrow();
@@ -90,11 +124,24 @@ public class PedidoController {
 
     @PostMapping("/RegistrarPedido")
     public ResponseEntity<?> registrarPedido(@RequestBody PedidoDetalleRequestDTO pedidoDetallePedido){
+        //Validación de fecha
         if (pedidoDetallePedido.getFecPed().isBefore(LocalDate.now())) {
             return ResponseEntity.badRequest().body(Map.of("mensaje", "La fecha del pedido no es válida."));
         }
-        Pedido creado = pedidoService.crearPedido(PedidoMapper.requestDtoToEntity(pedidoDetallePedido), DetallePedidoMapper.requestDtoToEntity(pedidoDetallePedido.getDetallePedido()));
-        return ResponseEntity.ok(Map.of("mensaje", "¡Éxito! Pedido " + creado.getCodpedido() + " registrado"));
+
+        //Mapeo de entidades
+        Pedido pedidoCrear = PedidoMapper.requestDtoToEntity(pedidoDetallePedido);
+        List<DetallePedido> detallesPedidoCrear = DetallePedidoMapper.requestDtoToEntity(pedidoDetallePedido.getDetallePedido());
+
+        try {
+            Pedido creado = pedidoService.crearPedido(pedidoCrear, detallesPedidoCrear);
+            return ResponseEntity.ok(Map.of("mensaje", "¡Éxito! Pedido " + creado.getCodpedido() + " registrado"));
+        //Errores controlados
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
+        } catch (Exception e){
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("mensaje", e.getMessage()));
+        }
     }
 
     @PutMapping("/ActualizarPedido/{codPedido}")

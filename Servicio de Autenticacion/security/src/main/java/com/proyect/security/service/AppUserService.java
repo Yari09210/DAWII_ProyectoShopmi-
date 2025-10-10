@@ -6,6 +6,8 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -17,6 +19,10 @@ public class AppUserService {
     public AppUserService(AppUserRepository appUserRepository, PasswordEncoder encoder) {
         this.appUserRepository = appUserRepository;
         this.encoder = encoder;
+    }
+
+    public List<AppUser> findAll(){
+        return appUserRepository.findAll();
     }
 
     public Optional<AppUser> findById(Long id){

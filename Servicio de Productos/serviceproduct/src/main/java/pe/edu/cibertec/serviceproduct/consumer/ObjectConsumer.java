@@ -9,7 +9,6 @@ import java.util.Map;
 
 @Service
 public class ObjectConsumer {
-
     @Autowired
     private ProductoService productoService;
 

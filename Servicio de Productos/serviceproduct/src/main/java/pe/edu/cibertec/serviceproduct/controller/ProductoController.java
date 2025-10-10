@@ -128,6 +128,14 @@ public class ProductoController {
         return ResponseEntity.ok(ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca));
     }
 
+    //Verificar stock
+    @GetMapping("/VerificarStock/{codProducto}/{cantidad}")
+    public ResponseEntity<Boolean> verificarStockProducto(@PathVariable Long codProducto, @PathVariable int cantidad){
+        Producto producto = productoService.buscarProductoPorId(codProducto).orElse(null);
+        if(producto == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(producto.getStock() >= cantidad);
+    }
+
     //Guardar producto nuevo
     @PostMapping(value = "/RegistrarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> registrarProducto(
@@ -198,4 +206,6 @@ public class ProductoController {
                     .body(Map.of("error", "Producto no encontrado"));
         }
     }
+
+
 }

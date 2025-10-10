@@ -3,6 +3,7 @@ package pe.edu.cibertec.serviceorder.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pe.edu.cibertec.commondto.dto.SelectResponseDTO;
@@ -16,8 +17,8 @@ public class EstadoPedidoController {
     @Autowired
     private EstadoPedidoService service;
 
-    @GetMapping("/get")
-    public ResponseEntity<List<SelectResponseDTO>> getAllActive(){
+    @GetMapping("/SelectEstados")
+    public ResponseEntity<List<SelectResponseDTO>> selectEstados(){
         List<SelectResponseDTO> listaEstados = service.findAll()
                 .stream().map(estadoPedido -> {
                                SelectResponseDTO dto = new SelectResponseDTO();
@@ -29,8 +30,8 @@ public class EstadoPedidoController {
         return ResponseEntity.ok(listaEstados);
     }
 
-    @GetMapping("/get/{id}")
-    public ResponseEntity<SelectResponseDTO> getById(Long id){
+    @GetMapping("/obtenerEstado/{id}")
+    public ResponseEntity<SelectResponseDTO> obtenerEstadoPorId(@PathVariable Long id){
         return service.findById(id)
                 .map(estadoPedido -> {
                     SelectResponseDTO dto = new SelectResponseDTO();

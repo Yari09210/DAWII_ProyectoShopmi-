@@ -19,13 +19,15 @@ spring:
           uri: http://localhost:8082
           predicates:
             - Path=/categorias/**
-          filters: []
+          filters:
+            - StripPrefix=0
 
         - id: servicemarcas
           uri: http://localhost:8082
           predicates:
             - Path=/marcas/**
-          filters: [ ]
+          filters:
+            - StripPrefix=0
 
         - id: serviceproduct
           uri: http://localhost:8083
@@ -38,6 +40,13 @@ spring:
           uri: http://localhost:8084
           predicates:
             - Path=/pedidos/**
+          filters:
+            - StripPrefix=0
+
+        - id: serviceestado
+          uri: http://localhost:8084
+          predicates:
+            - Path=/estados/**
           filters:
             - StripPrefix=0
 
