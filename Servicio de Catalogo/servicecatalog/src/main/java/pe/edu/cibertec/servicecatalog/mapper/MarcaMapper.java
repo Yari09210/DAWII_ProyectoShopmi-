@@ -14,6 +14,14 @@ public class MarcaMapper {
         return e;
     }
 
+    public static Marca fromRequest(MarcaRequestDTO r, String nombreImagen) {
+        Marca e = new Marca();
+        e.setNombre(r.getNombremarca());
+        e.setImg(nombreImagen);
+        e.setEstado(r.isEstmarca());
+        return e;
+    }
+
     public static MarcaResponseDTO toResponse(Marca e) {
         MarcaResponseDTO r = new MarcaResponseDTO();
         r.setCodmarca(e.getId());
@@ -22,5 +30,4 @@ public class MarcaMapper {
         r.setEstmarca(e.isEstado());
         return r;
     }
-
 }
