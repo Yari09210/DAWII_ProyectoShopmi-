@@ -1,13 +1,17 @@
 package pe.edu.cibertec.servicecatalog.controller;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import pe.edu.cibertec.commondto.dto.CategoriaRequestDTO;
 import pe.edu.cibertec.commondto.dto.CategoriaResponseDTO;
 import pe.edu.cibertec.commondto.dto.SelectResponseDTO;
 import pe.edu.cibertec.servicecatalog.entity.Categoria;
+import pe.edu.cibertec.servicecatalog.handler.FileStorageHandler;
 import pe.edu.cibertec.servicecatalog.mapper.CategoriaMapper;
 import pe.edu.cibertec.servicecatalog.service.CategoriaService;
+
 import java.util.List;
 
 @RestController
@@ -15,9 +19,11 @@ import java.util.List;
 public class CategoriaController {
 
     private final CategoriaService service;
+    private final FileStorageHandler fileStorageHandler;
 
-    public CategoriaController(CategoriaService service) {
+    public CategoriaController(CategoriaService service, FileStorageHandler fileStorageHandler) {
         this.service = service;
+        this.fileStorageHandler = fileStorageHandler;
     }
 
     @GetMapping("/SelectCategorias")
@@ -47,28 +53,70 @@ public class CategoriaController {
         return ResponseEntity.ok(CategoriaMapper.toResponse(categoria));
     }
 
-    @PostMapping("/CrearCategoria")
-    public ResponseEntity<CategoriaResponseDTO> crear(@RequestBody CategoriaRequestDTO request) {
-        Categoria entity = CategoriaMapper.fromRequest(request);
-        Categoria creada = service.crear(entity);
-        return ResponseEntity.status(201).body(CategoriaMapper.toResponse(creada));
+    @PostMapping(value = "/RegistrarCategoria", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> registrarCategoria(
+            @RequestPart("categoria") CategoriaRequestDTO categoriaForm,
+            @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
+        try {
+            String nombreArchivo;
+
+            if (imagen != null && !imagen.isEmpty()) {
+                nombreArchivo = fileStorageHandler.guardarImagen(imagen, "categoria");
+            } else {
+                String imgForm = categoriaForm.getImgcategoria();
+                nombreArchivo = (imgForm != null && !imgForm.isBlank())
+                        ? imgForm
+                        : "placeholder.webp";
+            }
+
+            service.crear(CategoriaMapper.fromRequest(categoriaForm, nombreArchivo));
+            return ResponseEntity.ok("Categoría registrada exitosamente");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError()
+                    .body("Error al registrar la categoría: " + e.getMessage());
+        }
     }
 
-    @PutMapping("/ActualizarCategoria/{codCategoria}")
-    public ResponseEntity<CategoriaResponseDTO> actualizar(@PathVariable Long codCategoria,
-                                                           @RequestBody CategoriaRequestDTO request) {
+    @PutMapping(value = "/ActualizarCategoria/{codCategoria}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> actualizarCategoria(
+            @PathVariable Long codCategoria,
+            @RequestPart("categoria") CategoriaRequestDTO categoriaForm,
+            @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
+        try {
+            Categoria categoriaExistente = service.buscarPorId(codCategoria);
+            String nombreArchivo = categoriaExistente.getImg(); // actual
 
-        Categoria actualizada = service.actualizar(codCategoria, CategoriaMapper.fromRequest(request));
-        return ResponseEntity.ok(CategoriaMapper.toResponse(actualizada));
+            if (imagen != null && !imagen.isEmpty()) {
+                if (nombreArchivo != null && !nombreArchivo.isBlank()) {
+                    fileStorageHandler.eliminarImagen(nombreArchivo, "categoria");
+                }
+                nombreArchivo = fileStorageHandler.guardarImagen(imagen, "categoria");
+            }
+
+            Categoria categoriaActualizada = CategoriaMapper.fromRequest(categoriaForm, nombreArchivo);
+            service.actualizar(codCategoria, categoriaActualizada);
+
+            return ResponseEntity.ok("Categoría actualizada exitosamente");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError()
+                    .body("Error al actualizar la categoría: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/CambiarEstadoCategoria/{codCategoria}")
+    public ResponseEntity<Void> cambiarEstadoCategoria(@PathVariable Long codCategoria) {
+        boolean resultado = service.cambiarEstado(codCategoria);
+        return resultado ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/EliminarCategoria/{codCategoria}")
     public ResponseEntity<String> eliminar(@PathVariable Long codCategoria) {
-        if(!service.eliminar(codCategoria)){
-            return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.ok("¡Éxito! Categoría desactivada");
+        boolean ok = service.eliminar(codCategoria);
+        if (!ok) {
+            return ResponseEntity.notFound().build();
         }
+        return ResponseEntity.ok("¡Éxito! Categoría desactivada");
     }
-
 }
