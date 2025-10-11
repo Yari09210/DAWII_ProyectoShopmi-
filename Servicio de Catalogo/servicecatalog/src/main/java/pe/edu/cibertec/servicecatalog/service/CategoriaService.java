@@ -3,6 +3,7 @@ package pe.edu.cibertec.servicecatalog.service;
 import org.springframework.stereotype.Service;
 import pe.edu.cibertec.servicecatalog.entity.Categoria;
 import pe.edu.cibertec.servicecatalog.repository.CategoriaRepository;
+
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -25,7 +26,8 @@ public class CategoriaService {
     }
 
     public Categoria actualizar(Long id, Categoria request) {
-        Categoria existente = repo.findById(id).orElseThrow(() -> new NoSuchElementException("Categoria no encontrada: " + id));
+        Categoria existente = repo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Categoria no encontrada: " + id));
         existente.setNombre(request.getNombre());
         existente.setImg(request.getImg());
         existente.setEstado(request.isEstado());
@@ -34,16 +36,22 @@ public class CategoriaService {
 
     public Categoria buscarPorId(Long id) {
         return repo.findById(id)
-                   .orElseThrow(() -> new NoSuchElementException("Categoria no encontrada: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Categoria no encontrada: " + id));
     }
 
     public boolean eliminar(Long id) {
         Optional<Categoria> exist = repo.findById(id);
-        if(exist.isEmpty()){
-            return false;
-        }
+        if (exist.isEmpty()) return false;
         exist.get().setEstado(false);
         repo.save(exist.get());
         return true;
+    }
+
+    public boolean cambiarEstado(Long id) {
+        return repo.findById(id).map(c -> {
+            c.setEstado(!c.isEstado());
+            repo.save(c);
+            return true;
+        }).orElse(false);
     }
 }
