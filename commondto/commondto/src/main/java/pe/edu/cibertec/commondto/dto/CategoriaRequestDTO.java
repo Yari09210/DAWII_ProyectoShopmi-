@@ -4,6 +4,7 @@ public class CategoriaRequestDTO {
     private String nomcategoria;
     private String imgcategoria;
     private boolean estcategoria;
+    private String imgActual;
 
     public String getNomcategoria() {
         return nomcategoria;
@@ -28,4 +29,8 @@ public class CategoriaRequestDTO {
     public void setEstcategoria(boolean estcategoria) {
         this.estcategoria = estcategoria;
     }
+    public Boolean getEstcategoria() {
+        return estcategoria;
+    }
 }
+
