@@ -48,3 +48,4 @@ public class CategoriaResponseDTO {
         this.estcategoria = estcategoria;
     }
 }
+
