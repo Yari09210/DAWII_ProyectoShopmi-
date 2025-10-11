@@ -11,7 +11,7 @@ public class CategoriaMapper {
         r.setCodcategoria(e.getId());
         r.setImgcategoria(e.getImg());
         r.setNomcategoria(e.getNombre());
-        r.setEstcategoria(e.isEstado()); // Byte -> boolean
+        r.setEstcategoria(e.isEstado());
         return r;
     }
 
@@ -19,8 +19,22 @@ public class CategoriaMapper {
         Categoria e = new Categoria();
         e.setNombre(r.getNomcategoria());
         e.setImg(r.getImgcategoria());
-        e.setEstado(r.isEstcategoria());
+        // tolerante a Boolean/boolean
+        boolean estado = (r.getEstcategoria() instanceof Boolean)
+                ? Boolean.TRUE.equals(r.getEstcategoria())
+                : r.isEstcategoria(); 
+        e.setEstado(estado);
         return e;
     }
 
+    public static Categoria fromRequest(CategoriaRequestDTO r, String nombreImagen) {
+        Categoria e = new Categoria();
+        e.setNombre(r.getNomcategoria());
+        e.setImg(nombreImagen);
+        boolean estado = (r.getEstcategoria() instanceof Boolean)
+                ? Boolean.TRUE.equals(r.getEstcategoria())
+                : r.isEstcategoria();
+        e.setEstado(estado);
+        return e;
+    }
 }
