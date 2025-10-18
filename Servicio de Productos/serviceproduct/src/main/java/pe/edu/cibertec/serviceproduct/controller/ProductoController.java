@@ -102,7 +102,7 @@ public class ProductoController {
     }
 
     //Obtener un producto por su Id
-    @GetMapping("/ObtenerProducto/{codProducto}")
+    @GetMapping("/public/ObtenerProducto/{codProducto}")
     public ResponseEntity<ProductoResponseDTO> obtenerProducto(@PathVariable Long codProducto) {
         Optional<Producto> productoOpt = productoService.buscarProductoPorId(codProducto);
 
