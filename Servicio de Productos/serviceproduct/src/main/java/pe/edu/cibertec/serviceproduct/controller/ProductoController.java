@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pe.edu.cibertec.commondto.dto.*;
@@ -33,13 +34,7 @@ public class ProductoController {
     @Autowired
     private final MarcaClient marcaClient;
 
-    //Listar todos los productos
-    @GetMapping("/listarProductos")
-    public ResponseEntity<List<Producto>> obtenerProductos(){
-        return ResponseEntity.of(Optional.ofNullable(productoService.obtenerProductos()));
-    }
-
-    @GetMapping("/ListarPorCategoria/{codCategoria}")
+    @GetMapping("/public/ListarPorCategoria/{codCategoria}")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorCategoria(@PathVariable Long codCategoria){
         List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
         List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
@@ -61,7 +56,7 @@ public class ProductoController {
         return ResponseEntity.ok(listaProductos);
     }
 
-    @GetMapping("/ListarTop5ProductosMasBaratos")
+    @GetMapping("/public/ListarTop5ProductosMasBaratos")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerTop5ProductosMasBaratos(){
         List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
         List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
@@ -84,6 +79,7 @@ public class ProductoController {
     }
 
     @PostMapping("/ObtenerProductosPorId")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos) {
         List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
         List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
@@ -130,6 +126,7 @@ public class ProductoController {
 
     //Verificar stock
     @GetMapping("/VerificarStock/{codProducto}/{cantidad}")
+    //@PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')") - Sin restriccion por rol
     public ResponseEntity<Boolean> verificarStockProducto(@PathVariable Long codProducto, @PathVariable int cantidad){
         Producto producto = productoService.buscarProductoPorId(codProducto).orElse(null);
         if(producto == null) return ResponseEntity.notFound().build();
@@ -138,6 +135,7 @@ public class ProductoController {
 
     //Guardar producto nuevo
     @PostMapping(value = "/RegistrarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> registrarProducto(
             @RequestPart("producto") String productoJson,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
@@ -165,6 +163,7 @@ public class ProductoController {
 
     //Actualizar un producto por su Id
     @PutMapping(value = "/ActualizarProducto/{codProducto}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> actualizarProducto(
             @PathVariable Long codProducto,
             @RequestPart("producto") String productoJson,
@@ -196,6 +195,7 @@ public class ProductoController {
 
     //Desactivar estado(Habilitado - Deshabilitado) de un producto por su Id
     @DeleteMapping("/CambiarEstadoProducto/{codProducto}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<Map<String, String>> cambiarEstadoProducto(@PathVariable Long codProducto) {
         boolean resultado = productoService.cambiarEstadoProducto(codProducto);
 

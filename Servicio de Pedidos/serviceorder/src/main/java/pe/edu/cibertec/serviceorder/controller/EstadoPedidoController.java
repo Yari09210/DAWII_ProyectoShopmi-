@@ -2,6 +2,7 @@ package pe.edu.cibertec.serviceorder.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +19,7 @@ public class EstadoPedidoController {
     private EstadoPedidoService service;
 
     @GetMapping("/SelectEstados")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<List<SelectResponseDTO>> selectEstados(){
         List<SelectResponseDTO> listaEstados = service.findAll()
                 .stream().map(estadoPedido -> {
@@ -31,6 +33,7 @@ public class EstadoPedidoController {
     }
 
     @GetMapping("/obtenerEstado/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<SelectResponseDTO> obtenerEstadoPorId(@PathVariable Long id){
         return service.findById(id)
                 .map(estadoPedido -> {

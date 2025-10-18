@@ -1,19 +1,19 @@
 package com.proyect.security.controller;
 
 import com.proyect.security.mapper.UserMapper;
-import com.proyect.security.model.AppUser;
+import com.proyect.security.model.User;
 import com.proyect.security.model.RefreshToken;
 import com.proyect.security.model.Role;
 import com.proyect.security.model.Session;
 import com.proyect.security.repository.RefreshTokenRepository;
 import com.proyect.security.repository.RoleRepository;
 import com.proyect.security.repository.SessionRepository;
-import com.proyect.security.repository.AppUserRepository;
+import com.proyect.security.repository.UserRepository;
 import com.proyect.security.security.JwtService;
 import com.proyect.security.service.RefreshTokenService;
 import com.proyect.security.service.RoleService;
 import com.proyect.security.service.SessionService;
-import com.proyect.security.service.AppUserService;
+import com.proyect.security.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -36,13 +36,13 @@ public class AuthController {
     private final JwtService jwtService;
     private final RefreshTokenRepository refreshRepo;
     private final long refreshTtlDays;
-    private final AppUserRepository userRepo;
+    private final UserRepository userRepo;
     private final PasswordEncoder encoder;
     private final SessionRepository sessionRepo;
     private final RoleRepository roleRepo;
 
     @Autowired
-    private AppUserService appUserService;
+    private UserService userService;
     @Autowired
     private RoleService roleService;
     @Autowired
@@ -50,7 +50,7 @@ public class AuthController {
     @Autowired
     private RefreshTokenService refreshTokenService;
 
-    public AuthController(AuthenticationManager am, JwtService js, AppUserRepository ur, PasswordEncoder enc,
+    public AuthController(AuthenticationManager am, JwtService js, UserRepository ur, PasswordEncoder enc,
                           SessionRepository sr, RefreshTokenRepository rr,
                           @Value("${app.jwt.refresh-ttl-days}") long refreshTtlDays, RoleRepository roler) {
 
@@ -66,21 +66,21 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, String>> create(@RequestBody UsuarioRequestDTO usuario) {
-        Role defaultRole = roleService.findByName("ROLE_CLIENTE")
-                .orElseGet(() -> roleService.save(Role.builder().name("ROLE_CLIENTE").build()));
+        Role defaultRole = roleService.findByName("CLIENTE")
+                .orElseGet(() -> roleService.save(Role.builder().name("CLIENTE").build()));
 
-        if (appUserService.findByEmail(usuario.getCorreo()).isPresent()) {
+        if (userService.findByEmail(usuario.getCorreo()).isPresent()) {
             return ResponseEntity
                     .badRequest()
                     .body(Map.of("mensaje", "Correo no válido"));
         }
 
-        if (appUserService.findByDocumentNumber(usuario.getNumeroDocumento()).isPresent()) {
+        if (userService.findByDocumentNumber(usuario.getNumeroDocumento()).isPresent()) {
             return ResponseEntity
                     .badRequest()
                     .body(Map.of("mensaje", "DNI no válido"));
         }
-        appUserService.save(UserMapper.convertToEntity(usuario, defaultRole));
+        userService.save(UserMapper.convertToEntity(usuario, defaultRole));
         return ResponseEntity.ok(Map.of("mensaje", "Usuario registrado correctamente"));
     }
 
@@ -101,7 +101,7 @@ public class AuthController {
             return ResponseEntity.status(500).body(Map.of("error", "Error interno en autenticación"));
         }
 
-        AppUser user = appUserService.findByEmail(req.getCorreo()).orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + req.getCorreo()));
+        User user = userService.findByEmail(req.getCorreo()).orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + req.getCorreo()));
         //Construir y crear sesión
         var session = Session.builder()
                              .userId(user.getId())
@@ -113,7 +113,7 @@ public class AuthController {
                              .build();
         sessionService.save(session);
         //Generar token
-        var access = jwtService.generateAccessToken(user.getEmail(), session.getSessionId(), user.getRole().getName());
+        var access = jwtService.generateAccessToken(user.getCorreo(), session.getSessionId(), user.getRole().getName());
         //Generar token de refresco
         var refresh = RefreshToken.builder()
                                   .token(UUID.randomUUID().toString() + UUID.randomUUID())
@@ -137,8 +137,8 @@ public class AuthController {
         }
         var session = sessionService.findBySessionIdAndRevokedFalse(stored.getSessionId())
                 .orElseThrow(() -> new RuntimeException("Sesión expirada"));
-        var user = appUserService.findById(stored.getUserId()).orElseThrow();
-        var access = jwtService.generateAccessToken(user.getEmail(), session.getSessionId(), user.getRole().getName());
+        var user = userService.findById(stored.getUserId()).orElseThrow();
+        var access = jwtService.generateAccessToken(user.getCorreo(), session.getSessionId(), user.getRole().getName());
         return ResponseEntity.ok(new TokenResponseDTO(access, refreshRequest.getRefreshToken(), UserMapper.convertToDTO(user)));
     }
 

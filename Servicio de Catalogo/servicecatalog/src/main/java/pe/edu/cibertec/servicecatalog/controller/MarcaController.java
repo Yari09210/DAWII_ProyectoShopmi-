@@ -2,6 +2,7 @@ package pe.edu.cibertec.servicecatalog.controller;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pe.edu.cibertec.commondto.dto.MarcaRequestDTO;
@@ -20,12 +21,11 @@ public class MarcaController {
     private final MarcaService service;
     private final FileStorageHandler fileStorageHandler;
 
-
     public MarcaController(MarcaService service, FileStorageHandler fileStorageHandler) {
         this.service = service;
         this.fileStorageHandler = fileStorageHandler;
     }
-    @GetMapping("/SelectMarcas")
+    @GetMapping("/public/SelectMarcas")
     public ResponseEntity<List<SelectResponseDTO>> selectMarcas() {
         List<SelectResponseDTO> lista = service.listar().stream()
                 .map(m -> {
@@ -37,19 +37,20 @@ public class MarcaController {
         return ResponseEntity.ok(lista);
     }
 
-    @GetMapping("/ListarMarcas")
+    @GetMapping("/public/ListarMarcas")
     public ResponseEntity<List<MarcaResponseDTO>> listarMarcas() {
         List<MarcaResponseDTO> lista = service.listar().stream().map(MarcaMapper::toResponse).toList();
         return ResponseEntity.ok(lista);
     }
 
-    @GetMapping("/BuscarMarca/{codMarca}")
+    @GetMapping("/public/BuscarMarca/{codMarca}")
     public ResponseEntity<MarcaResponseDTO> buscarMarca(@PathVariable Long codMarca) {
         Marca entity = service.buscarPorId(codMarca);
         return ResponseEntity.ok(MarcaMapper.toResponse(entity));
     }
 
     @PostMapping(value = "/RegistrarMarca", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> crearMarca(
             @RequestPart("marca") MarcaRequestDTO request,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
@@ -75,6 +76,7 @@ public class MarcaController {
     }
 
     @PutMapping(value = "/ActualizarMarca/{codMarca}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> actualizarMarca(
             @PathVariable Long codMarca,
             @RequestPart("marca") MarcaRequestDTO request,
@@ -101,6 +103,7 @@ public class MarcaController {
     }
 
     @DeleteMapping("/EliminarMarca/{codMarca}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> eliminar(@PathVariable Long codMarca) {
         if(!service.eliminar(codMarca)){
             return ResponseEntity.noContent().build();

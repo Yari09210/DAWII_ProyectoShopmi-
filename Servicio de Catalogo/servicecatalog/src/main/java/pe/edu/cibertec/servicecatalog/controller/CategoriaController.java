@@ -2,6 +2,7 @@ package pe.edu.cibertec.servicecatalog.controller;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pe.edu.cibertec.commondto.dto.CategoriaRequestDTO;
@@ -11,7 +12,6 @@ import pe.edu.cibertec.servicecatalog.entity.Categoria;
 import pe.edu.cibertec.servicecatalog.handler.FileStorageHandler;
 import pe.edu.cibertec.servicecatalog.mapper.CategoriaMapper;
 import pe.edu.cibertec.servicecatalog.service.CategoriaService;
-
 import java.util.List;
 
 @RestController
@@ -26,7 +26,7 @@ public class CategoriaController {
         this.fileStorageHandler = fileStorageHandler;
     }
 
-    @GetMapping("/SelectCategorias")
+    @GetMapping("/public/SelectCategorias")
     public ResponseEntity<List<SelectResponseDTO>> selectCategorias() {
         List<SelectResponseDTO> response = service.listar().stream()
                 .map(cat -> {
@@ -39,7 +39,7 @@ public class CategoriaController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/ListarCategorias")
+    @GetMapping("/public/ListarCategorias")
     public ResponseEntity<List<CategoriaResponseDTO>> listarCategorias() {
         List<CategoriaResponseDTO> response = service.listar().stream()
                 .map(CategoriaMapper::toResponse)
@@ -47,13 +47,14 @@ public class CategoriaController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/BuscarCategoria/{codCategoria}")
+    @GetMapping("/public/BuscarCategoria/{codCategoria}")
     public ResponseEntity<CategoriaResponseDTO> buscarCategoria(@PathVariable Long codCategoria) {
         Categoria categoria = service.buscarPorId(codCategoria);
         return ResponseEntity.ok(CategoriaMapper.toResponse(categoria));
     }
 
     @PostMapping(value = "/RegistrarCategoria", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> registrarCategoria(
             @RequestPart("categoria") CategoriaRequestDTO categoriaForm,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
@@ -79,6 +80,7 @@ public class CategoriaController {
     }
 
     @PutMapping(value = "/ActualizarCategoria/{codCategoria}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> actualizarCategoria(
             @PathVariable Long codCategoria,
             @RequestPart("categoria") CategoriaRequestDTO categoriaForm,
@@ -106,12 +108,14 @@ public class CategoriaController {
     }
 
     @DeleteMapping("/CambiarEstadoCategoria/{codCategoria}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<Void> cambiarEstadoCategoria(@PathVariable Long codCategoria) {
         boolean resultado = service.cambiarEstado(codCategoria);
         return resultado ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/EliminarCategoria/{codCategoria}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<String> eliminar(@PathVariable Long codCategoria) {
         boolean ok = service.eliminar(codCategoria);
         if (!ok) {

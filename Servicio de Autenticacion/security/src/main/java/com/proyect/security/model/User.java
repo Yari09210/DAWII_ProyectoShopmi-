@@ -15,32 +15,32 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AppUser {
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @Column(unique = true)
-    private String documentNumber;
+    private String numeroDocumento;
 
     @Column(nullable = false)
-    private String firstname;
+    private String nombre;
 
     @Column(nullable = false)
-    private String lastname;
+    private String apellido;
 
     @Column(nullable = true)
-    private LocalDate birthDate;
+    private LocalDate fechaNacimiento;
 
     @Column(nullable = true)
-    private char sex;
+    private char sexo;
 
     @Column(nullable = true)
-    private String phoneNumber;
+    private String telefono;
 
     @Column(nullable = false)
-    private String email;
+    private String correo;
 
     @Column(nullable = false)
     private String password;
@@ -49,7 +49,7 @@ public class AppUser {
 
     @Column(nullable = true)
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createdAt;
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
 
     @ManyToOne(fetch = FetchType.EAGER)
     private Role role;

@@ -2,6 +2,7 @@ package pe.edu.cibertec.servicepayment.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +20,7 @@ public class PagoController {
     private PagoService pagoService;
 
     @PostMapping("/realizarPago")
+    @PreAuthorize("hasAnyRole('CLIENTE')")
     public ResponseEntity<String> realizarPago(@RequestBody PagoRequestDTO pagoRequestDTO){
         Pago pago = PagoMapper.requestDTOToEntity(pagoRequestDTO);
         return ResponseEntity.ok(pagoService.crearPago(pago).getEstadoPago());

@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.cibertec.commondto.dto.*;
 import pe.edu.cibertec.serviceorder.client.ProductoClient;
@@ -36,6 +37,7 @@ public class PedidoController {
     private ProductoClient productoClient;
 
     @GetMapping("/ListarPedidos")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<List<PedidoResponseDTO>> listarPedidos(){
         List<Pedido> listaPedidos = pedidoService.listarPedidos();
         List<UsuarioResponseDTO> listaUsuarios = usuarioClient.findAll().getBody();
@@ -64,6 +66,7 @@ public class PedidoController {
     }
 
     @GetMapping("/ObtenerPedidos/{codUsuario}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<List<PedidoResponseDTO>> obtenerPedidosPorUsuario(@PathVariable Long codUsuario){
         List<Pedido> listaPedidos = pedidoService.obtenerPedidosPorUsuario(codUsuario);
         UsuarioResponseDTO usuario = usuarioClient.findById(codUsuario).getBody();
@@ -85,6 +88,7 @@ public class PedidoController {
     }
 
     @GetMapping("/ObtenerPedido/{codPedido}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<PedidoDetalleResponseDTO> obtenerPedido(@PathVariable Long codPedido){
         PedidoOneResponseDTO pedido = pedidoService.obtenerPedido(codPedido)
                                                             .map(obj -> {
@@ -123,6 +127,7 @@ public class PedidoController {
     }
 
     @PostMapping("/RegistrarPedido")
+    @PreAuthorize("hasAnyRole('CLIENTE')")
     public ResponseEntity<?> registrarPedido(@RequestBody PedidoDetalleRequestDTO pedidoDetallePedido){
         //Validación de fecha
         if (pedidoDetallePedido.getFecPed().isBefore(LocalDate.now())) {
@@ -145,6 +150,7 @@ public class PedidoController {
     }
 
     @PutMapping("/ActualizarPedido/{codPedido}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<?> actualizarPedido(@PathVariable Long codPedido, @RequestBody Long codEstado){
         try {
             Pedido actualizado = pedidoService.actualizarPedido(codPedido, codEstado);
@@ -155,6 +161,7 @@ public class PedidoController {
     }
 
     @DeleteMapping("/EliminarPedido/{codPedido}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<?> eliminarPedido(@PathVariable Long codPedido){
         try {
             boolean eliminado = pedidoService.eliminarPedido(codPedido);
