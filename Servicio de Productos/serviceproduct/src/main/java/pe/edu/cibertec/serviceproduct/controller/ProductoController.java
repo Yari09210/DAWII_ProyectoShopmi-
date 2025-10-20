@@ -36,8 +36,8 @@ public class ProductoController {
 
     @GetMapping("/public/ListarPorCategoria/{codCategoria}")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorCategoria(@PathVariable Long codCategoria){
-        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
-        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
+        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias();
+        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas();
 
         List<ProductoResponseDTO> listaProductos = productoService.obtenerProductosPorCategoria(codCategoria).stream().map(producto -> {
                                                    String nomCategoria = listaCategorias.stream()
@@ -52,14 +52,13 @@ public class ProductoController {
                                                             .orElse("Sin marca");
                                                    return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
         }).toList();
-
         return ResponseEntity.ok(listaProductos);
     }
 
     @GetMapping("/public/ListarTop5ProductosMasBaratos")
     public ResponseEntity<List<ProductoResponseDTO>> obtenerTop5ProductosMasBaratos(){
-        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
-        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
+        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias();
+        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas();
 
         List<ProductoResponseDTO> listaProductos = productoService.obtenerTop5ProductosMasBaratos().stream().map(producto -> {
                              String nomCategoria = listaCategorias.stream()
@@ -74,30 +73,6 @@ public class ProductoController {
                                         .orElse("Sin marca");
                                 return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
         }).toList();
-
-        return ResponseEntity.ok(listaProductos);
-    }
-
-    @PostMapping("/ObtenerProductosPorId")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos) {
-        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias().getBody();
-        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas().getBody();
-
-        List<ProductoResponseDTO> listaProductos = productoService.buscarProductosPorId(codProductos).stream().map(producto -> {
-                            String nomCategoria = listaCategorias.stream()
-                                    .filter(cat -> cat.getValue().equals(producto.getCodcategoria()))
-                                    .map(SelectResponseDTO::getName)
-                                    .findFirst()
-                                    .orElse("Sin categoría");
-                            String nombreMarca = listaMarcas.stream()
-                                    .filter(mar -> mar.getValue().equals(producto.getCodmarca()))
-                                    .map(SelectResponseDTO::getName)
-                                    .findFirst()
-                                    .orElse("Sin marca");
-                             return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
-        }).toList();
-
         return ResponseEntity.ok(listaProductos);
     }
 
@@ -112,16 +87,35 @@ public class ProductoController {
         Producto producto = productoOpt.get();
 
         String nomCategoria = Optional.ofNullable(categoriaClient.buscarCategoria(producto.getCodcategoria()))
-                .map(ResponseEntity::getBody)
                 .map(CategoriaResponseDTO::getNomcategoria)
                 .orElse("Categoría desconocida");
 
         String nombreMarca = Optional.ofNullable(marcaClient.buscarMarca(producto.getCodmarca()))
-                .map(ResponseEntity::getBody)
                 .map(MarcaResponseDTO::getNombremarca)
                 .orElse("Marca desconocida");
-
         return ResponseEntity.ok(ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca));
+    }
+
+    @GetMapping("/ObtenerProductosPorId")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos) {
+        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias();
+        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas();
+
+        List<ProductoResponseDTO> listaProductos = productoService.buscarProductosPorId(codProductos).stream().map(producto -> {
+            String nomCategoria = listaCategorias.stream()
+                    .filter(cat -> cat.getValue().equals(producto.getCodcategoria()))
+                    .map(SelectResponseDTO::getName)
+                    .findFirst()
+                    .orElse("Sin categoría");
+            String nombreMarca = listaMarcas.stream()
+                    .filter(mar -> mar.getValue().equals(producto.getCodmarca()))
+                    .map(SelectResponseDTO::getName)
+                    .findFirst()
+                    .orElse("Sin marca");
+            return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
+        }).toList();
+        return ResponseEntity.ok(listaProductos);
     }
 
     //Verificar stock
@@ -136,43 +130,49 @@ public class ProductoController {
     //Guardar producto nuevo
     @PostMapping(value = "/RegistrarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<String> registrarProducto(
+    public ResponseEntity<Map<String, String>> registrarProducto(
             @RequestPart("producto") String productoJson,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             ProductoRequestDTO productoForm = objectMapper.readValue(productoJson, ProductoRequestDTO.class);
 
-            String nombreArchivo;
+            String nombreArchivo = "imgfallback.jpg";
+            boolean imagenGuardada = true;
 
             if (imagen != null && !imagen.isEmpty()) {
-                nombreArchivo = fileStorageHandler.guardarImagen(imagen);
-            } else {
-                nombreArchivo = productoForm.getImgActual();
+                try {
+                    nombreArchivo = fileStorageHandler.guardarImagen(imagen);
+                } catch (Exception e) {
+                    imagenGuardada = false;
+                    System.err.println("Error al guardar imagen: " + e.getMessage());
+                }
             }
-
+            // Guardar producto
             productoService.guardarProducto(ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo));
+            // Mensaje de respuesta condicional
+            String mensaje = imagenGuardada
+                    ? "Producto registrado exitosamente."
+                    : "Producto registrado con éxito. No se pudo guardar la imagen.";
 
-            return ResponseEntity.ok("Producto registrado exitosamente");
+            return ResponseEntity.ok(Map.of("mensaje", mensaje));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
-                    .body("Error al registrar el producto: " + e.getMessage());
+                    .body(Map.of("error", "Error al registrar el producto: " + e.getMessage()));
         }
     }
 
     //Actualizar un producto por su Id
-    @PutMapping(value = "/ActualizarProducto/{codProducto}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/ActualizarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<String> actualizarProducto(
-            @PathVariable Long codProducto,
+    public ResponseEntity<Map<String, String>> actualizarProducto(
             @RequestPart("producto") String productoJson,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             ProductoRequestDTO productoForm = objectMapper.readValue(productoJson, ProductoRequestDTO.class);
-
-            Producto productoExistente = productoService.buscarProductoPorId(codProducto)
+            Producto productoExistente = productoService.buscarProductoPorId(productoForm.getCodProducto())
                     .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
             String nombreArchivo = productoExistente.getImgproducto();
@@ -183,18 +183,18 @@ public class ProductoController {
             }
 
             Producto productoActualizar = ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo);
-            productoService.actualizarProducto(codProducto, productoActualizar);
+            productoService.actualizarProducto(productoActualizar);
 
-            return ResponseEntity.ok("Producto actualizado exitosamente");
+            return ResponseEntity.ok(Map.of("mensaje", "Producto actualizado exitosamente"));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
-                    .body("Error al actualizar el producto: " + e.getMessage());
+                    .body(Map.of("error", "Error al actualizar el producto:" + e.getMessage()));
         }
     }
 
     //Desactivar estado(Habilitado - Deshabilitado) de un producto por su Id
-    @DeleteMapping("/CambiarEstadoProducto/{codProducto}")
+    @PatchMapping("/CambiarEstadoProducto/{codProducto}")
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<Map<String, String>> cambiarEstadoProducto(@PathVariable Long codProducto) {
         boolean resultado = productoService.cambiarEstadoProducto(codProducto);
@@ -206,6 +206,4 @@ public class ProductoController {
                     .body(Map.of("error", "Producto no encontrado"));
         }
     }
-
-
 }

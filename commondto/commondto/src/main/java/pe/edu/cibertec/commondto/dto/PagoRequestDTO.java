@@ -6,7 +6,6 @@ public class PagoRequestDTO {
     private double precioTotal;
     private String metodoPago;
 
-
     public PagoRequestDTO(Long codPedido, double precioTotal, String metodoPago) {
         this.codPedido = codPedido;
         this.precioTotal = precioTotal;

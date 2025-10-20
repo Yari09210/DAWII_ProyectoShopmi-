@@ -11,13 +11,13 @@ public class UsuarioResponseDTO {
     private LocalDate fechaNacimiento;
     private char sexo;
     private String telefono;
-    private String nomRol;
+    private Long rolId;
 
     public UsuarioResponseDTO() {
     }
 
     public UsuarioResponseDTO(Long codUsuario, String numeroDocumento, String apeUsuario, String nomUsuario,
-                              LocalDate fecNac, char sexUsuario, String telUsuario, String nomRol) {
+                              LocalDate fecNac, char sexUsuario, String telUsuario, Long rolId) {
         this.id = codUsuario;
         this.numeroDocumento = numeroDocumento;
         this.apellido = apeUsuario;
@@ -25,7 +25,7 @@ public class UsuarioResponseDTO {
         this.fechaNacimiento = fecNac;
         this.sexo = sexUsuario;
         this.telefono = telUsuario;
-        this.nomRol = nomRol;
+        this.rolId = rolId;
     }
 
     public Long getId() {
@@ -84,11 +84,11 @@ public class UsuarioResponseDTO {
         this.telefono = telefono;
     }
 
-    public String getNomRol() {
-        return nomRol;
+    public Long getRolId() {
+        return rolId;
     }
 
-    public void setNomRol(String nomRol) {
-        this.nomRol = nomRol;
+    public void setRolId(Long rolId) {
+        this.rolId = rolId;
     }
 }

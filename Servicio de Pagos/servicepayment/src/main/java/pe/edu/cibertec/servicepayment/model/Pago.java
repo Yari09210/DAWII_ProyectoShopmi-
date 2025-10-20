@@ -25,9 +25,6 @@ public class Pago {
     @Column(name = "ESTADOPAGO", nullable = false, length = 20)
     private String estadoPago = "PENDIENTE";
 
-    // @Column(name = "CODTRANSACCION", length = 100)
-    // private String codTransaccion;
-
     @Column(name = "FECHACREACION", updatable = false, insertable = false)
     private LocalDateTime fechaCreacion;
 

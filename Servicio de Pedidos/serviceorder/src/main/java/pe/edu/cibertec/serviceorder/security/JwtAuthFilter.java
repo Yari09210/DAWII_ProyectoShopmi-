@@ -30,12 +30,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
             String token = getJwtFromRequest(request);
+            System.out.println("AccessToken " + token);
             if (token != null && jwtService.validateToken(token)) {
                 var jws = jwtService.parse(token);
                 Claims claims = jws.getPayload();
                 String email = claims.getSubject();
                 String role = claims.get("role", String.class);
-
+                System.out.println("Role: " + role);
                 var authentication = new UsernamePasswordAuthenticationToken(
                         email, null, List.of(new SimpleGrantedAuthority(role)));
 
@@ -48,6 +49,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     private String getJwtFromRequest(HttpServletRequest request) {
+        System.out.println("Request" + request);
         String bearerToken = request.getHeader("Authorization");
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);

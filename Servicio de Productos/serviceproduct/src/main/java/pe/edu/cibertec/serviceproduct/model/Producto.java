@@ -2,8 +2,6 @@ package pe.edu.cibertec.serviceproduct.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import org.springframework.format.annotation.DateTimeFormat;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -40,12 +38,10 @@ public class Producto {
     @Column(name = "ESTPRODUCTO", nullable = false)
     private boolean estproducto;
 
-    @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm:ss")
-    @Column(name = "FECHACREACION")
+    @Column(name = "FECHACREACION", insertable = false, updatable = false)
     private LocalDateTime fechacreacion;
 
-    @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm:ss")
-    @Column(name = "FECHAACTUALIZA")
+    @Column(name = "FECHAACTUALIZA", insertable = false, updatable = false)
     private LocalDateTime fechaactualiza;
 
     public void actualizarProducto(Producto nuevoProducto) {

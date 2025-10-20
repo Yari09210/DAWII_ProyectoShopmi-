@@ -7,11 +7,11 @@ import pe.edu.cibertec.serviceorder.model.Pedido;
 
 public class PedidoMapper {
 
-    public static PedidoResponseDTO entityToResponseDto(Pedido pedido, String cliente, String nomEstado, int cantidadTotal){
+    public static PedidoResponseDTO entityToResponseDto(Pedido pedido, String nomEstado, int cantidadTotal){
         PedidoResponseDTO dto = new PedidoResponseDTO();
         dto.setCodPedido(pedido.getCodpedido());
         dto.setFecPed(pedido.getFecped());
-        dto.setCliente(cliente);
+        dto.setCliente(pedido.getNomusuario());
         dto.setPrecioTotal(pedido.getPreciototal());
         dto.setCodEstado(pedido.getCodEstado());
         dto.setNomEstado(nomEstado);
@@ -20,11 +20,11 @@ public class PedidoMapper {
         return dto;
     }
 
-    public static PedidoOneResponseDTO entityToOneResponseDto(Pedido pedido, String cliente){
+    public static PedidoOneResponseDTO entityToOneResponseDto(Pedido pedido){
         PedidoOneResponseDTO dto = new PedidoOneResponseDTO();
         dto.setCodPedido(pedido.getCodpedido());
         dto.setFecPed(pedido.getFecped());
-        dto.setCliente(cliente);
+        dto.setCliente(pedido.getNomusuario());
         dto.setCodEstado(pedido.getCodEstado());
         dto.setPrecioTotal(pedido.getPreciototal());
         return dto;

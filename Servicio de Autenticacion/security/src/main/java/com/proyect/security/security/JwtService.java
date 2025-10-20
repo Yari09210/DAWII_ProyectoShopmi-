@@ -30,16 +30,20 @@ public class JwtService {
             keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         }
         this.key = Keys.hmacShaKeyFor(keyBytes);
-        this.accessTtlMillis = accessTtlMin * 60_000L;
+        this.accessTtlMillis = accessTtlMin;
     }
 
     public String generateAccessToken(String username, String sessionId, String role) {
         Instant now = Instant.now();
+        String roleName = role;
+        if (!roleName.startsWith("ROLE_")) {
+            roleName = "ROLE_" + roleName;
+        }
         return Jwts.builder()
                 .subject(username)
-                .issuedAt(Date.from(now))
-                .expiration(new Date(now.toEpochMilli() + accessTtlMillis))
-                .claims(Map.of("sid", sessionId, "role", role))
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + accessTtlMillis))
+                .claims(Map.of("sid", sessionId, "role", roleName))
                 .signWith(key, Jwts.SIG.HS256)
                 .compact();
     }

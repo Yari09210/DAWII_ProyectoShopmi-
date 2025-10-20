@@ -1,8 +1,8 @@
 package pe.edu.cibertec.serviceproduct.handler;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,16 +10,18 @@ import java.nio.file.Paths;
 
 @Component
 public class FileStorageHandler {
-    private static final String UPLOAD_DIR = "C:/imagenes/productos/";
+
+    @Value("${file.upload-dir}")
+    private String uploadDir;
 
     public String guardarImagen(MultipartFile archivo) throws IOException {
         if (archivo == null || archivo.isEmpty()) {
             return null;
         }
 
-        File carpeta = new File(UPLOAD_DIR);
-        if (!carpeta.exists()) {
-            carpeta.mkdirs();
+        Path directorio = Paths.get(uploadDir);
+        if (!Files.exists(directorio)) {
+            Files.createDirectories(directorio);
         }
 
         String nombreOriginal = archivo.getOriginalFilename().trim();
@@ -30,13 +32,13 @@ public class FileStorageHandler {
             throw new IOException("Tipo de archivo no permitido: " + extension);
         }
 
-        Path rutaArchivo = Paths.get(UPLOAD_DIR, nombreOriginal);
+        Path rutaArchivo = directorio.resolve(nombreOriginal);
         int contador = 1;
 
         while (Files.exists(rutaArchivo)) {
             String nombreSinExt = nombreOriginal.substring(0, nombreOriginal.lastIndexOf('.'));
             nombreOriginal = nombreSinExt + "_" + contador + extension;
-            rutaArchivo = Paths.get(UPLOAD_DIR, nombreOriginal);
+            rutaArchivo = directorio.resolve(nombreOriginal);
             contador++;
         }
 
@@ -46,8 +48,9 @@ public class FileStorageHandler {
 
     public void eliminarImagen(String nombreArchivo) {
         if (nombreArchivo == null || nombreArchivo.isEmpty()) return;
-        Path ruta = Paths.get(UPLOAD_DIR, nombreArchivo);
+
         try {
+            Path ruta = Paths.get(uploadDir).resolve(nombreArchivo);
             Files.deleteIfExists(ruta);
         } catch (IOException e) {
             System.err.println("No se pudo eliminar la imagen: " + e.getMessage());

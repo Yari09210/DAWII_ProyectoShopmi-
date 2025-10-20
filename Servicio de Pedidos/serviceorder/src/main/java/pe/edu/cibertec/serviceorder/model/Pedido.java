@@ -3,9 +3,7 @@ package pe.edu.cibertec.serviceorder.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Data;
-
 import jakarta.persistence.*;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -19,6 +17,9 @@ public class Pedido {
     private Long codpedido;
     @Column(name = "CODUSUARIO", nullable = false)
     private Long codusuario;
+
+    @Column(name = "NOMUSUARIO", nullable = false)
+    private String nomusuario;
 
     @Column(name = "FECPED", nullable = false)
     private LocalDate fecped;

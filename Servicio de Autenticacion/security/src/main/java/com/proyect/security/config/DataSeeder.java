@@ -28,30 +28,14 @@ public class DataSeeder {
     CommandLineRunner seed(RoleRepository rr, UserRepository ur, PasswordEncoder enc) {
         return args -> {
             // 1) Roles
-            var adminRole = rr.findByName("ADMIN")
-                    .orElseGet(() -> rr.save(Role.builder().name("ADMIN").build()));
             var clienteRole = rr.findByName("CLIENTE")
                     .orElseGet(() -> rr.save(Role.builder().name("CLIENTE").build()));
             var vendedorRole = rr.findByName("VENDEDOR")
                     .orElseGet(() -> rr.save(Role.builder().name("VENDEDOR").build()));
+            var adminRole = rr.findByName("ADMIN")
+                    .orElseGet(() -> rr.save(Role.builder().name("ADMIN").build()));
 
             // 2) Usuarios (todos sus campos NOT NULL + role)
-            ur.findByCorreo("admin@example.com").orElseGet(() ->
-                    ur.save(User.builder()
-                            .password(enc.encode("12345678"))
-                            .enabled(true) // ver nota @Builder.Default abajo
-                            .role(adminRole)
-                            .numeroDocumento("00000001")
-                            .apellido("Admin")
-                            .nombre("Super")
-                            .fechaNacimiento(LocalDate.of(1990, 1, 1))
-                            .sexo('M')
-                            .telefono("999999999")
-                            .correo("admin@example.com")
-                            .fechaCreacion(LocalDateTime.now()) // ver nota @Builder.Default
-                            .build())
-            );
-
             ur.findByCorreo("cliente@example.com").orElseGet(() ->
                     ur.save(User.builder()
                             .password(enc.encode("12345678"))
@@ -80,6 +64,22 @@ public class DataSeeder {
                             .sexo('M')
                             .telefono("977777777")
                             .correo("vendedor@example.com")
+                            .fechaCreacion(LocalDateTime.now())
+                            .build())
+            );
+
+            ur.findByCorreo("admin@example.com").orElseGet(() ->
+                    ur.save(User.builder()
+                            .password(enc.encode("12345678"))
+                            .enabled(true) // ver nota @Builder.Default abajo
+                            .role(adminRole)
+                            .numeroDocumento("00000001")
+                            .apellido("Admin")
+                            .nombre("Super")
+                            .fechaNacimiento(LocalDate.of(1990, 1, 1))
+                            .sexo('M')
+                            .telefono("999999999")
+                            .correo("admin@example.com")
                             .fechaCreacion(LocalDateTime.now())
                             .build())
             );

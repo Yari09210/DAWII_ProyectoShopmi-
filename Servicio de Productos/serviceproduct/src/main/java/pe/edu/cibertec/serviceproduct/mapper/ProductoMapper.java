@@ -20,15 +20,9 @@ public class ProductoMapper {
         return dto;
     }
 
-    public static Producto requestDTOToEntity(ProductoRequestDTO productoForm, String nombreArchivo) {
-        return requestDTOToEntity(productoForm, nombreArchivo, null);
-    }
-
-    public static Producto requestDTOToEntity(ProductoRequestDTO productoForm, String nombreArchivo, Long codProducto){
+    public static Producto requestDTOToEntity(ProductoRequestDTO productoForm, String nombreArchivo){
         Producto producto = new Producto();
-        if (codProducto != null) {
-            producto.setCodproducto(codProducto);
-        }
+        producto.setCodproducto(productoForm.getCodProducto());
         producto.setNomproducto(productoForm.getNomProducto());
         producto.setDescripcion(productoForm.getDescripcion());
         producto.setPreuni(productoForm.getPreUni());

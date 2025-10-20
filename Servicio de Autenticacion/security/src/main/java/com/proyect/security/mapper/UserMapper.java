@@ -16,7 +16,7 @@ public class UserMapper {
         dto.setFechaNacimiento(user.getFechaNacimiento());
         dto.setSexo(user.getSexo());
         dto.setTelefono(user.getTelefono());
-        dto.setNomRol(user.getRole() != null ? user.getRole().getName() : null);
+        dto.setRolId(user.getRole() != null ? user.getRole().getId() : null);
         return dto;
     }
 

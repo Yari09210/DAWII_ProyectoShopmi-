@@ -16,8 +16,8 @@ import java.util.List;
 public interface MarcaClient {
 
     @GetMapping("/SelectMarcas")
-    ResponseEntity<List<SelectResponseDTO>> selectMarcas();
+    List<SelectResponseDTO> selectMarcas();
 
     @GetMapping("/BuscarMarca/{codMarca}")
-    ResponseEntity<MarcaResponseDTO> buscarMarca(@PathVariable Long codMarca);
+    MarcaResponseDTO buscarMarca(@PathVariable Long codMarca);
 }

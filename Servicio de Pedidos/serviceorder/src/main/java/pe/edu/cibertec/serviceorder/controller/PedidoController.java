@@ -8,7 +8,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.cibertec.commondto.dto.*;
 import pe.edu.cibertec.serviceorder.client.ProductoClient;
-import pe.edu.cibertec.serviceorder.client.UsuarioClient;
 import pe.edu.cibertec.serviceorder.mapper.DetallePedidoMapper;
 import pe.edu.cibertec.serviceorder.mapper.PedidoMapper;
 import pe.edu.cibertec.serviceorder.model.DetallePedido;
@@ -32,57 +31,38 @@ public class PedidoController {
     @Autowired
     private DetallePedidoService detallePedidoService;
     @Autowired
-    private UsuarioClient usuarioClient;
-    @Autowired
     private ProductoClient productoClient;
 
     @GetMapping("/ListarPedidos")
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<List<PedidoResponseDTO>> listarPedidos(){
         List<Pedido> listaPedidos = pedidoService.listarPedidos();
-        List<UsuarioResponseDTO> listaUsuarios = usuarioClient.findAll().getBody();
 
         List<PedidoResponseDTO> response = listaPedidos.stream()
                                             .map(obj -> {
-                                                UsuarioResponseDTO usuario = listaUsuarios.stream()
-                                                        .filter(u -> u.getId().equals(obj.getCodusuario()))
-                                                        .findFirst()
-                                                        .orElse(null);
-
-                                                String nombreCompleto = (usuario != null)
-                                                        ? usuario.getNombre() + " " + usuario.getApellido()
-                                                        : "Usuario desconocido";
-
+                                                String nombreCompleto = obj.getNomusuario();
                                                 String nombreEstado = estadoPedidoService.findById(obj.getCodEstado())
                                                         .map(EstadoPedido::getNomEstado)
                                                         .orElse("Desconocido");
 
                                                 int cantidadTotal = detallePedidoService.getCantidadTotalByPedido(obj.getCodpedido());
-
-                                                return PedidoMapper.entityToResponseDto(obj, nombreCompleto, nombreEstado, cantidadTotal);
+                                                return PedidoMapper.entityToResponseDto(obj, nombreEstado, cantidadTotal);
                                             }).toList();
 
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/ObtenerPedidos/{codUsuario}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<List<PedidoResponseDTO>> obtenerPedidosPorUsuario(@PathVariable Long codUsuario){
         List<Pedido> listaPedidos = pedidoService.obtenerPedidosPorUsuario(codUsuario);
-        UsuarioResponseDTO usuario = usuarioClient.findById(codUsuario).getBody();
-        String nombreCompleto = (usuario != null)
-                                ? usuario.getNombre() + " " + usuario.getApellido()
-                                : "Usuario desconocido";
-
         List<PedidoResponseDTO> response = listaPedidos.stream()
                 .map(obj -> {
                     String nombreEstado = estadoPedidoService.findById(obj.getCodEstado())
                             .map(EstadoPedido::getNomEstado)
                             .orElse("Desconocido");
-
                     int cantidadTotal = detallePedidoService.getCantidadTotalByPedido(obj.getCodpedido());
-
-                    return PedidoMapper.entityToResponseDto(obj, nombreCompleto, nombreEstado, cantidadTotal);
+                    return PedidoMapper.entityToResponseDto(obj, nombreEstado, cantidadTotal);
                 }).toList();
         return ResponseEntity.ok(response);
     }
@@ -91,13 +71,7 @@ public class PedidoController {
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<PedidoDetalleResponseDTO> obtenerPedido(@PathVariable Long codPedido){
         PedidoOneResponseDTO pedido = pedidoService.obtenerPedido(codPedido)
-                                                            .map(obj -> {
-                                                                UsuarioResponseDTO usuario = usuarioClient.findById(obj.getCodusuario()).getBody();
-                                                                String nombreCompleto = (usuario != null)
-                                                                                        ? usuario.getNombre() + " " + usuario.getApellido()
-                                                                                        : "Usuario desconocido";
-                                                                return PedidoMapper.entityToOneResponseDto(obj, nombreCompleto);
-                                                            })
+                                                            .map(PedidoMapper::entityToOneResponseDto)
                                                             .orElseThrow();
 
         List<DetallePedido> detalles = detallePedidoService.obtenerDetallesPorPedido(codPedido);

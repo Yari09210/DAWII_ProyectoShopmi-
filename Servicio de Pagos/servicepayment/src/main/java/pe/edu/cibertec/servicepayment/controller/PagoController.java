@@ -23,7 +23,8 @@ public class PagoController {
     @PreAuthorize("hasAnyRole('CLIENTE')")
     public ResponseEntity<String> realizarPago(@RequestBody PagoRequestDTO pagoRequestDTO){
         Pago pago = PagoMapper.requestDTOToEntity(pagoRequestDTO);
-        return ResponseEntity.ok(pagoService.crearPago(pago).getEstadoPago());
+        Pago pagoRealizado = pagoService.save(pago);
+        return ResponseEntity.ok("Su pago se encuentra en estado: " + pagoRealizado.getEstadoPago());
     }
 
 }

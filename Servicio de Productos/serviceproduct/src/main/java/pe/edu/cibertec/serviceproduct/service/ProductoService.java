@@ -27,7 +27,6 @@ public class ProductoService {
     }
 
     public Producto guardarProducto(Producto producto) {
-        producto.setFechacreacion(LocalDateTime.now());
         return productoRepository.save(producto);
     }
 
@@ -39,11 +38,10 @@ public class ProductoService {
         return productoRepository.findByCodproductoIn(ids);
     }
 
-    public Producto actualizarProducto(Long id, Producto producto){
-        Optional<Producto> productoexist = productoRepository.findById(id);
+    public Producto actualizarProducto(Producto producto){
+        Optional<Producto> productoexist = productoRepository.findById(producto.getCodproducto());
         return productoexist.map(producto1 -> {
             producto1.actualizarProducto(producto);
-            producto1.setFechaactualiza(LocalDateTime.now());
             return productoRepository.save(producto1);
         }).orElse(null);
     }

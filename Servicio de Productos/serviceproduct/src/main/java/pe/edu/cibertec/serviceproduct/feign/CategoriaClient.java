@@ -16,8 +16,8 @@ import java.util.List;
 public interface CategoriaClient {
 
     @GetMapping("/SelectCategorias")
-    ResponseEntity<List<SelectResponseDTO>> selectCategorias();
+    List<SelectResponseDTO> selectCategorias();
 
     @GetMapping("/BuscarCategoria/{codCategoria}")
-    ResponseEntity<CategoriaResponseDTO> buscarCategoria(@PathVariable Long codCategoria);
+    CategoriaResponseDTO buscarCategoria(@PathVariable Long codCategoria);
 }

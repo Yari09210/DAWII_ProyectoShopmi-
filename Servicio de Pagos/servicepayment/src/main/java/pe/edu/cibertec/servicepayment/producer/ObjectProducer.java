@@ -3,6 +3,9 @@ package pe.edu.cibertec.servicepayment.producer;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
+import pe.edu.cibertec.servicepayment.mapper.PagoMapper;
+import pe.edu.cibertec.servicepayment.model.Pago;
 
 import java.util.Map;
 
@@ -17,8 +20,9 @@ public class ObjectProducer {
     @Value("${app.queue.name:paymentQueue}")
     private String queueName;
 
-    public void sendUserEvent(String estadoPedido){
-        rabbitTemplate.convertAndSend(queueName, estadoPedido);
+    public void sendUserEvent(Pago pago){
+        PagoResponseDTO dto = PagoMapper.entityToResponse(pago);
+        rabbitTemplate.convertAndSend(queueName, pago);
         System.out.println("Mensaje enviado");
     }
 }

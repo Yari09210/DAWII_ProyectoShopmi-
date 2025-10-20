@@ -1,5 +1,6 @@
 package pe.edu.cibertec.servicecatalog.handler;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
@@ -10,37 +11,42 @@ import java.nio.file.Paths;
 
 @Component
 public class FileStorageHandler {
-    private static final String UPLOAD_DIR_CAT = "C:/imagenes/categorias/";
-    private static final String UPLOAD_DIR_MAR = "C:/imagenes/marcas/";
+
+    @Value("${file.upload-dir.categorias}")
+    private String uploadDirCat;
+
+    @Value("${file.upload-dir.marcas}")
+    private String uploadDirMar;
 
     public String guardarImagen(MultipartFile archivo, String entidad) throws IOException {
-
-        String rutaImagen = evaluarEntidadImagen(entidad);
-
         if (archivo == null || archivo.isEmpty()) {
             return null;
         }
 
-        File carpeta = new File(rutaImagen);
-        if (!carpeta.exists()) {
-            carpeta.mkdirs();
+        String rutaImagen = evaluarEntidadImagen(entidad);
+
+        // Crear carpeta si no existe
+        Path directorio = Paths.get(rutaImagen);
+        if (!Files.exists(directorio)) {
+            Files.createDirectories(directorio);
         }
 
         String nombreOriginal = archivo.getOriginalFilename().trim();
         String extension = nombreOriginal.substring(nombreOriginal.lastIndexOf('.')).toLowerCase();
 
-        // Validar tipo de archivo (solo imágenes)
+        // Validar tipo de archivo (solo imágenes permitidas)
         if (!extension.matches("\\.(jpg|jpeg|png|gif|webp)$")) {
             throw new IOException("Tipo de archivo no permitido: " + extension);
         }
 
-        Path rutaArchivo = Paths.get(rutaImagen, nombreOriginal);
+        Path rutaArchivo = directorio.resolve(nombreOriginal);
         int contador = 1;
 
+        // Evita sobrescribir archivos con el mismo nombre
         while (Files.exists(rutaArchivo)) {
             String nombreSinExt = nombreOriginal.substring(0, nombreOriginal.lastIndexOf('.'));
             nombreOriginal = nombreSinExt + "_" + contador + extension;
-            rutaArchivo = Paths.get(rutaImagen, nombreOriginal);
+            rutaArchivo = directorio.resolve(nombreOriginal);
             contador++;
         }
 
@@ -49,10 +55,11 @@ public class FileStorageHandler {
     }
 
     public void eliminarImagen(String nombreArchivo, String entidad) {
-        String rutaImagen = evaluarEntidadImagen(entidad);
-
         if (nombreArchivo == null || nombreArchivo.isEmpty()) return;
+
+        String rutaImagen = evaluarEntidadImagen(entidad);
         Path ruta = Paths.get(rutaImagen, nombreArchivo);
+
         try {
             Files.deleteIfExists(ruta);
         } catch (IOException e) {
@@ -60,10 +67,10 @@ public class FileStorageHandler {
         }
     }
 
-    private String evaluarEntidadImagen(String entidad){
-        if (entidad.equalsIgnoreCase("categoria")) {
-            return UPLOAD_DIR_CAT;
+    private String evaluarEntidadImagen(String entidad) {
+        if ("categoria".equalsIgnoreCase(entidad)) {
+            return uploadDirCat;
         }
-        return UPLOAD_DIR_MAR;
+        return uploadDirMar;
     }
 }

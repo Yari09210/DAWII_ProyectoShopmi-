@@ -1,5 +1,6 @@
 package pe.edu.cibertec.servicecatalog.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,6 +14,7 @@ import pe.edu.cibertec.servicecatalog.handler.FileStorageHandler;
 import pe.edu.cibertec.servicecatalog.mapper.CategoriaMapper;
 import pe.edu.cibertec.servicecatalog.service.CategoriaService;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/categorias")
@@ -41,9 +43,7 @@ public class CategoriaController {
 
     @GetMapping("/public/ListarCategorias")
     public ResponseEntity<List<CategoriaResponseDTO>> listarCategorias() {
-        List<CategoriaResponseDTO> response = service.listar().stream()
-                .map(CategoriaMapper::toResponse)
-                .toList();
+        List<CategoriaResponseDTO> response = service.listar().stream().map(CategoriaMapper::toResponse).toList();
         return ResponseEntity.ok(response);
     }
 
@@ -55,27 +55,25 @@ public class CategoriaController {
 
     @PostMapping(value = "/RegistrarCategoria", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<String> registrarCategoria(
-            @RequestPart("categoria") CategoriaRequestDTO categoriaForm,
+    public ResponseEntity<Map<String, String>> registrarCategoria(
+            @RequestPart("categoria") String categoriaJson,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
         try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            CategoriaRequestDTO categoriaForm = objectMapper.readValue(categoriaJson, CategoriaRequestDTO.class);
             String nombreArchivo;
 
             if (imagen != null && !imagen.isEmpty()) {
                 nombreArchivo = fileStorageHandler.guardarImagen(imagen, "categoria");
             } else {
-                String imgForm = categoriaForm.getImgcategoria();
-                nombreArchivo = (imgForm != null && !imgForm.isBlank())
-                        ? imgForm
-                        : "placeholder.webp";
+                nombreArchivo = categoriaForm.getImgActual();
             }
-
             service.crear(CategoriaMapper.fromRequest(categoriaForm, nombreArchivo));
-            return ResponseEntity.ok("Categoría registrada exitosamente");
+            return ResponseEntity.ok(Map.of("mensaje", "Categoria registrada exitosamente"));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError()
-                    .body("Error al registrar la categoría: " + e.getMessage());
+                    .body(Map.of("error", "Error al registrar la categoría: " + e.getMessage()));
         }
     }
 

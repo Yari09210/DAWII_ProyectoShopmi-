@@ -1,5 +1,6 @@
 package com.proyect.security.security;
 
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +34,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             if (token != null && jwtService.validateToken(token)) {
                 try {
                     var jws = jwtService.parse(token);
+                    Claims claims = jws.getPayload();
                     String email = jws.getPayload().getSubject();
+                    String role = claims.get("role", String.class);
+                    System.out.println("Role: " + role);
                     var userDetails = userDetailsServiceImpl.loadUserByUsername(email);
 
                     var authentication = new UsernamePasswordAuthenticationToken(
@@ -46,13 +50,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 }
             }
         }
-
         chain.doFilter(request, response);
     }
 
     private String getJwtFromRequest(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
-        System.out.println("auth-service received Authorization: " + bearerToken);
         if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
             return bearerToken.substring(7);
         }
