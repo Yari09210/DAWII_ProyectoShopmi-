@@ -22,6 +22,6 @@ public class EstadoPedidoService {
     }
 
     public Optional<EstadoPedido> findByNomEstado(String nomEstado){
-        return repository.findByNomEstado(nomEstado);
+        return repository.findByNomEstadoIgnoreCase(nomEstado);
     }
 }

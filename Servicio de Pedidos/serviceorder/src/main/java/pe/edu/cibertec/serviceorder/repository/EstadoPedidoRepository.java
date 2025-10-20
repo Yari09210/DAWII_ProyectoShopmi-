@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface EstadoPedidoRepository extends JpaRepository<EstadoPedido, Long> {
-    Optional<EstadoPedido> findByNomEstado(String nomEstado);
+    Optional<EstadoPedido> findByNomEstadoIgnoreCase(String nomEstado);
 }

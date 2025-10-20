@@ -7,24 +7,22 @@ import pe.edu.cibertec.serviceorder.model.Pedido;
 
 public class PedidoMapper {
 
-    public static PedidoResponseDTO entityToResponseDto(Pedido pedido, String nomEstado, int cantidadTotal){
+    public static PedidoResponseDTO entityToResponseDto(Pedido pedido){
         PedidoResponseDTO dto = new PedidoResponseDTO();
         dto.setCodPedido(pedido.getCodpedido());
         dto.setFecPed(pedido.getFecped());
         dto.setCliente(pedido.getNomusuario());
         dto.setPrecioTotal(pedido.getPreciototal());
-        dto.setCodEstado(pedido.getCodEstado());
-        dto.setNomEstado(nomEstado);
-        dto.setCantidadTotal(cantidadTotal);
-        dto.setEstPed(pedido.isEstped());
+        dto.setNomEstado(pedido.getNomEstado());
+        dto.setCantidadTotal(pedido.getCantidad());
         return dto;
     }
 
     public static PedidoOneResponseDTO entityToOneResponseDto(Pedido pedido){
         PedidoOneResponseDTO dto = new PedidoOneResponseDTO();
         dto.setCodPedido(pedido.getCodpedido());
-        dto.setFecPed(pedido.getFecped());
         dto.setCliente(pedido.getNomusuario());
+        dto.setFecPed(pedido.getFecped());
         dto.setCodEstado(pedido.getCodEstado());
         dto.setPrecioTotal(pedido.getPreciototal());
         return dto;
@@ -36,7 +34,6 @@ public class PedidoMapper {
         obj.setFecped(pedidoDetalleRequestDTO.getFecPed());
         obj.setPreciototal(pedidoDetalleRequestDTO.getPrecioTotal());
         obj.setCodEstado(pedidoDetalleRequestDTO.getCodEstado());
-        obj.setEstped(pedidoDetalleRequestDTO.isEstPed());
         return obj;
     }
 }

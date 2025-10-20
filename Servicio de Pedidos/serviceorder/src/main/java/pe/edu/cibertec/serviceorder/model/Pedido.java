@@ -15,10 +15,11 @@ public class Pedido {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long codpedido;
+
     @Column(name = "CODUSUARIO", nullable = false)
     private Long codusuario;
 
-    @Column(name = "NOMUSUARIO", nullable = false)
+    @Column(name = "NOMUSUARIO", nullable = false, length = 200)
     private String nomusuario;
 
     @Column(name = "FECPED", nullable = false)
@@ -27,11 +28,14 @@ public class Pedido {
     @Column(name = "PRECIOTOTAL", nullable = false)
     private double preciototal;
 
+    @Column(name = "CANTIDAD", nullable = false)
+    private int cantidad;
+
     @Column(name = "CODESTADO", nullable = false)
     private Long codEstado;
 
-    @Column(name = "ESTPED", nullable = false)
-    private boolean estped;
+    @Column(name = "NOMESTADO", nullable = false, length = 50)
+    private String nomEstado;
 
     @Column(name = "FECHACREACION", updatable = false, insertable = false)
     private LocalDateTime fechaCreacion;

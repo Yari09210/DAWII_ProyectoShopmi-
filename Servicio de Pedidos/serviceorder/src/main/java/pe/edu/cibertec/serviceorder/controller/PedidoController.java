@@ -11,7 +11,6 @@ import pe.edu.cibertec.serviceorder.client.ProductoClient;
 import pe.edu.cibertec.serviceorder.mapper.DetallePedidoMapper;
 import pe.edu.cibertec.serviceorder.mapper.PedidoMapper;
 import pe.edu.cibertec.serviceorder.model.DetallePedido;
-import pe.edu.cibertec.serviceorder.model.EstadoPedido;
 import pe.edu.cibertec.serviceorder.model.Pedido;
 import pe.edu.cibertec.serviceorder.service.DetallePedidoService;
 import pe.edu.cibertec.serviceorder.service.EstadoPedidoService;
@@ -36,35 +35,8 @@ public class PedidoController {
     @GetMapping("/ListarPedidos")
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<List<PedidoResponseDTO>> listarPedidos(){
-        List<Pedido> listaPedidos = pedidoService.listarPedidos();
-
-        List<PedidoResponseDTO> response = listaPedidos.stream()
-                                            .map(obj -> {
-                                                String nombreCompleto = obj.getNomusuario();
-                                                String nombreEstado = estadoPedidoService.findById(obj.getCodEstado())
-                                                        .map(EstadoPedido::getNomEstado)
-                                                        .orElse("Desconocido");
-
-                                                int cantidadTotal = detallePedidoService.getCantidadTotalByPedido(obj.getCodpedido());
-                                                return PedidoMapper.entityToResponseDto(obj, nombreEstado, cantidadTotal);
-                                            }).toList();
-
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/ObtenerPedidos/{codUsuario}")
-    @PreAuthorize("hasRole('CLIENTE')")
-    public ResponseEntity<List<PedidoResponseDTO>> obtenerPedidosPorUsuario(@PathVariable Long codUsuario){
-        List<Pedido> listaPedidos = pedidoService.obtenerPedidosPorUsuario(codUsuario);
-        List<PedidoResponseDTO> response = listaPedidos.stream()
-                .map(obj -> {
-                    String nombreEstado = estadoPedidoService.findById(obj.getCodEstado())
-                            .map(EstadoPedido::getNomEstado)
-                            .orElse("Desconocido");
-                    int cantidadTotal = detallePedidoService.getCantidadTotalByPedido(obj.getCodpedido());
-                    return PedidoMapper.entityToResponseDto(obj, nombreEstado, cantidadTotal);
-                }).toList();
-        return ResponseEntity.ok(response);
+        List<PedidoResponseDTO> listadoPedidos = pedidoService.listarPedidos();
+        return ResponseEntity.ok(listadoPedidos);
     }
 
     @GetMapping("/ObtenerPedido/{codPedido}")
@@ -73,30 +45,17 @@ public class PedidoController {
         PedidoOneResponseDTO pedido = pedidoService.obtenerPedido(codPedido)
                                                             .map(PedidoMapper::entityToOneResponseDto)
                                                             .orElseThrow();
+        List<DetallePedidoResponseDTO> detalles = detallePedidoService.obtenerDetallesPorPedido(codPedido);
+        PedidoDetalleResponseDTO response = new PedidoDetalleResponseDTO(pedido, detalles);
+        return ResponseEntity.ok(response);
+    }
 
-        List<DetallePedido> detalles = detallePedidoService.obtenerDetallesPorPedido(codPedido);
-
-        List<Long> codProductos = detalles.stream()
-                                          .map(detallePedido -> detallePedido.getId().getCodproducto())
-                                          .toList();
-
-        List<ProductoResponseDTO> productos = productoClient.obtenerProductosPorId(codProductos).getBody();
-
-        List<ProductoPedidoResponseDTO> productosFinal = detalles.stream()
-                .map(detallePedido -> {
-                        ProductoResponseDTO prod = productos.stream()
-                                                            .filter(p -> p.getCodProducto().equals(detallePedido.getId().getCodproducto()))
-                                                            .findFirst()
-                                                            .orElseThrow();
-                        return new ProductoPedidoResponseDTO(
-                                prod.getImgProducto(),
-                                prod.getNomProducto(),
-                                detallePedido.getPreUni(),
-                                detallePedido.getCantidad()
-                        );
-                   }).toList();
-
-        PedidoDetalleResponseDTO response = new PedidoDetalleResponseDTO(pedido, productosFinal);
+    @GetMapping("/ObtenerPedidos/{codUsuario}")
+    @PreAuthorize("hasRole('CLIENTE')")
+    public ResponseEntity<List<PedidoResponseDTO>> obtenerPedidosPorUsuario(@PathVariable Long codUsuario){
+        List<Pedido> listaPedidos = pedidoService.obtenerPedidosPorUsuario(codUsuario);
+        List<PedidoResponseDTO> response = listaPedidos.stream()
+                .map(PedidoMapper::entityToResponseDto).toList();
         return ResponseEntity.ok(response);
     }
 
@@ -107,7 +66,6 @@ public class PedidoController {
         if (pedidoDetallePedido.getFecPed().isBefore(LocalDate.now())) {
             return ResponseEntity.badRequest().body(Map.of("mensaje", "La fecha del pedido no es válida."));
         }
-
         //Mapeo de entidades
         Pedido pedidoCrear = PedidoMapper.requestDtoToEntity(pedidoDetallePedido);
         List<DetallePedido> detallesPedidoCrear = DetallePedidoMapper.requestDtoToEntity(pedidoDetallePedido.getDetallePedido());
@@ -138,12 +96,8 @@ public class PedidoController {
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<?> eliminarPedido(@PathVariable Long codPedido){
         try {
-            boolean eliminado = pedidoService.eliminarPedido(codPedido);
-            if(eliminado){
-                return ResponseEntity.ok(Map.of("mensaje", "Éxito! Pedido desactivado"));
-            } else {
-                return ResponseEntity.badRequest().body(Map.of("mensaje", "¡Error! Pedido ya está desactivado"));
-            }
+            pedidoService.eliminarPedido(codPedido);
+            return ResponseEntity.ok(Map.of("mensaje", "Su pedido se ha eliminado"));
         } catch(EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
         }
