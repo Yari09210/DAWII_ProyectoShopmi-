@@ -28,9 +28,10 @@ public class PedidoMapper {
         return dto;
     }
 
-    public static Pedido requestDtoToEntity(PedidoDetalleRequestDTO pedidoDetalleRequestDTO){
+    public static Pedido requestDtoToEntity(PedidoDetalleRequestDTO pedidoDetalleRequestDTO, String cliente){
         Pedido obj = new Pedido();
         obj.setCodusuario(pedidoDetalleRequestDTO.getCodUsuario());
+        obj.setNomusuario(cliente);
         obj.setFecped(pedidoDetalleRequestDTO.getFecPed());
         obj.setPreciototal(pedidoDetalleRequestDTO.getPrecioTotal());
         obj.setCodEstado(pedidoDetalleRequestDTO.getCodEstado());

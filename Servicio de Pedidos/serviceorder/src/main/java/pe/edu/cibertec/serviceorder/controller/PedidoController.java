@@ -40,7 +40,7 @@ public class PedidoController {
     }
 
     @GetMapping("/ObtenerPedido/{codPedido}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    //@PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<PedidoDetalleResponseDTO> obtenerPedido(@PathVariable Long codPedido){
         PedidoOneResponseDTO pedido = pedidoService.obtenerPedido(codPedido)
                                                             .map(PedidoMapper::entityToOneResponseDto)
@@ -54,8 +54,7 @@ public class PedidoController {
     @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<List<PedidoResponseDTO>> obtenerPedidosPorUsuario(@PathVariable Long codUsuario){
         List<Pedido> listaPedidos = pedidoService.obtenerPedidosPorUsuario(codUsuario);
-        List<PedidoResponseDTO> response = listaPedidos.stream()
-                .map(PedidoMapper::entityToResponseDto).toList();
+        List<PedidoResponseDTO> response = listaPedidos.stream().map(PedidoMapper::entityToResponseDto).toList();
         return ResponseEntity.ok(response);
     }
 
@@ -66,12 +65,9 @@ public class PedidoController {
         if (pedidoDetallePedido.getFecPed().isBefore(LocalDate.now())) {
             return ResponseEntity.badRequest().body(Map.of("mensaje", "La fecha del pedido no es válida."));
         }
-        //Mapeo de entidades
-        Pedido pedidoCrear = PedidoMapper.requestDtoToEntity(pedidoDetallePedido);
-        List<DetallePedido> detallesPedidoCrear = DetallePedidoMapper.requestDtoToEntity(pedidoDetallePedido.getDetallePedido());
 
         try {
-            Pedido creado = pedidoService.crearPedido(pedidoCrear, detallesPedidoCrear);
+            Pedido creado = pedidoService.crearPedido(pedidoDetallePedido);
             return ResponseEntity.ok(Map.of("mensaje", "¡Éxito! Pedido " + creado.getCodpedido() + " registrado"));
         //Errores controlados
         } catch (IllegalArgumentException e) {

@@ -6,9 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import pe.edu.cibertec.commondto.dto.PedidoResponseDTO;
-import pe.edu.cibertec.commondto.dto.ProductoResponseDTO;
+import pe.edu.cibertec.commondto.dto.*;
 import pe.edu.cibertec.serviceorder.client.ProductoClient;
+import pe.edu.cibertec.serviceorder.client.UsuarioClient;
 import pe.edu.cibertec.serviceorder.mapper.PedidoMapper;
 import pe.edu.cibertec.serviceorder.model.DetallePedido;
 import pe.edu.cibertec.serviceorder.model.DetallePedidoId;
@@ -35,6 +35,8 @@ public class PedidoService {
     private ObjectProducer objectProducer;
     @Autowired
     private ProductoClient productoClient;
+    @Autowired
+    private UsuarioClient usuarioClient;
 
     public List<PedidoResponseDTO> listarPedidos(){
         return pedidoRepository.findAllByOrderByFecpedDesc().stream().map(PedidoMapper::entityToResponseDto).toList();
@@ -49,10 +51,10 @@ public class PedidoService {
     }
 
     @Transactional
-    public Pedido crearPedido(Pedido pedido, List<DetallePedido> detalles){
+    public Pedido crearPedido(PedidoDetalleRequestDTO request){
 
-        for(DetallePedido detalle : detalles){
-            Long codProducto = detalle.getId().getCodproducto();
+        for(DetallePedidoRequestDTO detalle : request.getDetallePedido()){
+            Long codProducto = detalle.getCodProducto();
             int cantidad = detalle.getCantidad();
 
             Boolean stockDisponible;
@@ -67,28 +69,33 @@ public class PedidoService {
             }
         }
 
+        UsuarioResponseDTO usuario = usuarioClient.findById(request.getCodUsuario());
+        Pedido pedido = PedidoMapper.requestDtoToEntity(request, usuario.getNombre() + " " + usuario.getApellido());
+
         Pedido creado = pedidoRepository.save(pedido);
-        for(DetallePedido detalle : detalles){
-            ProductoResponseDTO producto = productoClient.obtenerProducto(detalle.getId().getCodproducto());
+        for(DetallePedidoRequestDTO detalle : request.getDetallePedido()){
+            ProductoResponseDTO producto = productoClient.obtenerProducto(detalle.getCodProducto());
             if(producto != null){
                 DetallePedidoId id = new DetallePedidoId();
                 id.setCodpedido(creado.getCodpedido());
-                id.setCodproducto(detalle.getId().getCodproducto());
-                detalle.setId(id);
-                detalle.setNomproducto(producto.getNomProducto());
-                detalle.setImgproducto(producto.getImgProducto());
-                detalle.setPreUni(producto.getPreUni());
-                detallePedidoRepository.save(detalle);
+                id.setCodproducto(producto.getCodProducto());
+                DetallePedido detallePedido = new DetallePedido();
+                detallePedido.setId(id);
+                detallePedido.setNomproducto(producto.getNomProducto());
+                detallePedido.setImgproducto(producto.getImgProducto());
+                detallePedido.setPreUni(producto.getPreUni());
+                detallePedido.setCantidad(detalle.getCantidad());
+                detallePedidoRepository.save(detallePedido);
             }
         }
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit(){
-                Map<Long, Integer> productos = detalles.stream()
+                Map<Long, Integer> productos = request.getDetallePedido().stream()
                         .collect(Collectors.toMap(
-                                d -> d.getId().getCodproducto(),
-                                DetallePedido::getCantidad,
+                                DetallePedidoRequestDTO::getCodProducto,
+                                DetallePedidoRequestDTO::getCantidad,
                                 Integer::sum
                         ));
 
