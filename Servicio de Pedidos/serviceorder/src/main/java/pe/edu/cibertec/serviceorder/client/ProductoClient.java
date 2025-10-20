@@ -14,9 +14,8 @@ import java.util.List;
               url = "http://localhost:8084/productos",
               configuration = FeignClientConfig.class)
 public interface ProductoClient {
-
-    @GetMapping("/ObtenerProductosPorId")
-    ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos);
     @GetMapping("/VerificarStock/{codProducto}/{cantidad}")
     Boolean verificarStockProducto(@PathVariable Long codProducto, @PathVariable int cantidad);
+    @GetMapping("/public/ObtenerProducto/{codProducto}")
+    ProductoResponseDTO obtenerProducto(@PathVariable Long codProducto);
 }

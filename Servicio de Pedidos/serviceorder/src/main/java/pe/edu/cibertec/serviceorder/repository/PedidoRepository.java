@@ -9,5 +9,6 @@ import java.util.Optional;
 
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
-    List<Pedido> findBycodusuario(Long codUsuario);
+    List<Pedido> findByCodusuarioOrderByFecpedDesc(Long codUsuario);
+    List<Pedido> findAllByOrderByFecpedDesc();
 }

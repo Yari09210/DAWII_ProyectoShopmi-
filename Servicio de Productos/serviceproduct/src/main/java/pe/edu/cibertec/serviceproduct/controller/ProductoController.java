@@ -96,28 +96,6 @@ public class ProductoController {
         return ResponseEntity.ok(ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca));
     }
 
-    @GetMapping("/ObtenerProductosPorId")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<List<ProductoResponseDTO>> obtenerProductosPorId(@RequestBody List<Long> codProductos) {
-        List<SelectResponseDTO> listaCategorias = categoriaClient.selectCategorias();
-        List<SelectResponseDTO> listaMarcas = marcaClient.selectMarcas();
-
-        List<ProductoResponseDTO> listaProductos = productoService.buscarProductosPorId(codProductos).stream().map(producto -> {
-            String nomCategoria = listaCategorias.stream()
-                    .filter(cat -> cat.getValue().equals(producto.getCodcategoria()))
-                    .map(SelectResponseDTO::getName)
-                    .findFirst()
-                    .orElse("Sin categoría");
-            String nombreMarca = listaMarcas.stream()
-                    .filter(mar -> mar.getValue().equals(producto.getCodmarca()))
-                    .map(SelectResponseDTO::getName)
-                    .findFirst()
-                    .orElse("Sin marca");
-            return ProductoMapper.entityToResponseDTO(producto, nomCategoria, nombreMarca);
-        }).toList();
-        return ResponseEntity.ok(listaProductos);
-    }
-
     //Verificar stock
     @GetMapping("/VerificarStock/{codProducto}/{cantidad}")
     //@PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')") - Sin restriccion por rol
