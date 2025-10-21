@@ -43,16 +43,5 @@ public class Producto {
 
     @Column(name = "FECHAACTUALIZA", insertable = false, updatable = false)
     private LocalDateTime fechaactualiza;
-
-    public void actualizarProducto(Producto nuevoProducto) {
-        this.codcategoria = nuevoProducto.getCodcategoria();
-        this.imgproducto = nuevoProducto.getImgproducto();
-        this.nomproducto = nuevoProducto.getNomproducto();
-        this.descripcion = nuevoProducto.getDescripcion();
-        this.preuni = nuevoProducto.getPreuni();
-        this.codmarca = nuevoProducto.getCodmarca();
-        this.stock = nuevoProducto.getStock();
-        this.estproducto = nuevoProducto.isEstproducto();
-    }
 }
 

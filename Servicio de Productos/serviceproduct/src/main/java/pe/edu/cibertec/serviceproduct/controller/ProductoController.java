@@ -20,8 +20,16 @@ public class ProductoController {
     private final ProductoService productoService;
 
     @GetMapping("/public/ListarPorCategoria/{codCategoria}")
-    public ResponseEntity<List<ProductoResponseDTO>> listarPorCategoria(@PathVariable Long codCategoria) {
-        return ResponseEntity.ok(productoService.obtenerProductosPorCategoria(codCategoria));
+    public ResponseEntity<List<ProductoResponseDTO>> listarPorCategoria(
+            @PathVariable Long codCategoria,
+            @RequestParam(required = false) Long codMarca,
+            @RequestParam(required = false) String descripcion,
+            @RequestParam(required = false) Double precioMin,
+            @RequestParam(required = false) Double precioMax) {
+
+        return ResponseEntity.ok(
+                productoService.obtenerProductosPorCategoriaFiltrado(codCategoria, codMarca, descripcion, precioMin, precioMax)
+        );
     }
 
     @GetMapping("/public/ListarTop5ProductosMasBaratos")

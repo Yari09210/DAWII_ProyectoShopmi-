@@ -26,11 +26,15 @@ public class ProductoService {
     private final MarcaClient marcaClient;
     private final FileStorageHandler fileStorageHandler;
 
-    public List<ProductoResponseDTO> obtenerProductosPorCategoria(Long codCategoria) {
+    public List<ProductoResponseDTO> obtenerProductosPorCategoriaFiltrado(
+            Long codCategoria, Long codMarca, String descripcion, Double precioMin, Double precioMax) {
+
         List<SelectResponseDTO> categorias = categoriaClient.selectCategorias();
         List<SelectResponseDTO> marcas = marcaClient.selectMarcas();
 
-        return productoRepository.findByCodcategoria(codCategoria).stream()
+        return productoRepository
+                .filtrarProductosPorCategoria(codCategoria, codMarca, descripcion, precioMin, precioMax)
+                .stream()
                 .map(p -> mapToResponse(p, categorias, marcas))
                 .toList();
     }
@@ -62,7 +66,7 @@ public class ProductoService {
     public boolean verificarStockProducto(Long codProducto, int cantidad){
         Producto existente = productoRepository.findById(codProducto)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
-        return (existente.getStock() >= - cantidad);
+        return (existente.getStock() >= cantidad);
     }
 
     public void actualizarStockProducto(Long id, int cantidad){
