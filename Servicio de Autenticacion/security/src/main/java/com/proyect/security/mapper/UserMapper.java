@@ -2,12 +2,13 @@ package com.proyect.security.mapper;
 
 import com.proyect.security.model.User;
 import com.proyect.security.model.Role;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import pe.edu.cibertec.commondto.dto.UsuarioRequestDTO;
 import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
 
 public class UserMapper {
 
-    public static UsuarioResponseDTO convertToDTO(User user) {
+    public static UsuarioResponseDTO toDto(User user) {
         UsuarioResponseDTO dto = new UsuarioResponseDTO();
         dto.setId(user.getId());
         dto.setNumeroDocumento(user.getNumeroDocumento());
@@ -20,7 +21,7 @@ public class UserMapper {
         return dto;
     }
 
-    public static User convertToEntity(UsuarioRequestDTO usuarioRequestDTO, Role defaultRole) {
+    public static User toEntity(UsuarioRequestDTO usuarioRequestDTO, Role defaultRole, PasswordEncoder passwordEncoder) {
         User user = new User();
         user.setNumeroDocumento(usuarioRequestDTO.getNumeroDocumento());
         user.setNombre(usuarioRequestDTO.getNombre());
@@ -29,7 +30,7 @@ public class UserMapper {
         user.setSexo(usuarioRequestDTO.getSexo());
         user.setTelefono(usuarioRequestDTO.getTelefono());
         user.setCorreo(usuarioRequestDTO.getCorreo());
-        user.setPassword(usuarioRequestDTO.getContrasenia());
+        user.setPassword(passwordEncoder.encode(usuarioRequestDTO.getContrasenia()));
         user.setRole(defaultRole);
         return user;
     }

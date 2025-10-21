@@ -1,10 +1,14 @@
 package com.proyect.security.service;
 
+import com.proyect.security.mapper.UserMapper;
 import com.proyect.security.model.User;
+import com.proyect.security.repository.RoleRepository;
 import com.proyect.security.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import pe.edu.cibertec.commondto.dto.UsuarioRequestDTO;
+import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,10 +17,12 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final PasswordEncoder encoder;
 
-    public UserService(UserRepository userRepository, PasswordEncoder encoder) {
+    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder encoder) {
         this.userRepository = userRepository;
+        this.roleRepository = roleRepository;
         this.encoder = encoder;
     }
 
@@ -32,14 +38,21 @@ public class UserService {
         return userRepository.findByCorreo(email);
     }
 
-    public Optional<User> findByDocumentNumber(String documentNumber){
-        return userRepository.findByNumeroDocumento(documentNumber);
-    }
+    public UsuarioResponseDTO save(UsuarioRequestDTO usuarioRequestDTO, String roleName){
+        userRepository.findByCorreo(usuarioRequestDTO.getCorreo())
+                .ifPresent(user -> {
+                    throw new IllegalArgumentException("Correo ya registrado");
+                });
+        userRepository.findByNumeroDocumento(usuarioRequestDTO.getNumeroDocumento())
+                .ifPresent(user -> {
+                    throw new IllegalArgumentException("DNI ya registrado");
+                });
 
-    public User save(User user){
-        //Encriptar contraseña
-        user.setPassword(encoder.encode(user.getPassword()));
-        return userRepository.save(user);
+        var role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new RuntimeException("No existe el role " + roleName));
+
+        var user = UserMapper.toEntity(usuarioRequestDTO, role, encoder);
+        return UserMapper.toDto(userRepository.save(user));
     }
 
     public User enable(Long id, boolean enabled){

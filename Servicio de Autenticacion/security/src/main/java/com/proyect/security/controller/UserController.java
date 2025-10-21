@@ -23,14 +23,14 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UsuarioResponseDTO>> findAll(){
         List<UsuarioResponseDTO> usersList = userService.findAll().stream()
-                                                            .map(UserMapper::convertToDTO).toList();
+                                                            .map(UserMapper::toDto).toList();
         return ResponseEntity.ok(usersList);
     }
 
     @GetMapping("/findById/{id}")
     public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id){
         return userService.findById(id)
-                .map(UserMapper::convertToDTO)
+                .map(UserMapper::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
