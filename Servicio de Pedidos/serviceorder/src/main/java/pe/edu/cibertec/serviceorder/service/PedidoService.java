@@ -51,11 +51,10 @@ public class PedidoService {
     }
 
     @Transactional
-    public PedidoResponseDTO crearPedido(PedidoDetalleRequestDTO request){
+    public PedidoResponseDTO crearPedido(PedidoDetalleRequestDTO request) {
         if (request.getFecPed() == null || request.getFecPed().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("La fecha del pedido no es válida.");
         }
-
         int cantidadTotal = 0;
 
         for (DetallePedidoRequestDTO detalle : request.getDetallePedido()) {
@@ -66,7 +65,6 @@ public class PedidoService {
             if (!stockDisponible) {
                 throw new IllegalArgumentException("Stock insuficiente para el producto " + codProducto);
             }
-
             cantidadTotal += cantidad;
         }
 
@@ -84,6 +82,7 @@ public class PedidoService {
         for (DetallePedidoRequestDTO detalle : request.getDetallePedido()) {
             var producto = productoClient.obtenerProducto(detalle.getCodProducto());
             if (producto == null) continue;
+
             DetallePedido detallePedido = new DetallePedido();
             DetallePedidoId id = new DetallePedidoId(creado.getCodpedido(), producto.getCodProducto());
 
@@ -92,7 +91,6 @@ public class PedidoService {
             detallePedido.setImgproducto(producto.getImgProducto());
             detallePedido.setPreUni(producto.getPreUni());
             detallePedido.setCantidad(detalle.getCantidad());
-
             detallePedidoRepository.save(detallePedido);
         }
 
@@ -111,24 +109,35 @@ public class PedidoService {
         return PedidoMapper.toResponseDto(creado);
     }
 
-    public Pedido actualizarPedido(Long codPedido, Long codEstado){
+    public Pedido actualizarPedido(Long codPedido, Long codEstado) {
         Pedido pedido = pedidoRepository.findById(codPedido)
-                .orElseThrow(() -> new EntityNotFoundException("Pedido no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Pedido con código " + codPedido + " no encontrado"));
 
-        pedido.setCodEstado(codEstado);
+        if (codEstado == null || codEstado <= 0) {
+            throw new IllegalArgumentException("El código de estado no es válido");
+        }
+
+        EstadoPedido estadoPedido = estadoPedidoRepository.findById(codEstado)
+                .orElseThrow(() -> new EntityNotFoundException("No se encontró el estado " + codEstado));
+
+        pedido.setCodEstado(estadoPedido.getCodEstado());
+        pedido.setNomEstado(estadoPedido.getNomEstado());
         return pedidoRepository.save(pedido);
     }
 
-    public boolean eliminarPedido(Long codPedido){
+    public Pedido eliminarPedido(Long codPedido) {
         Pedido pedido = pedidoRepository.findById(codPedido)
-                .orElseThrow(() -> new EntityNotFoundException("Pedido no encontrado"));
-        EstadoPedido estadoPedido = estadoPedidoRepository.findByNomEstadoIgnoreCase("CANCELADO").orElse(null);
-        if(estadoPedido == null){
-            return false;
+                .orElseThrow(() -> new EntityNotFoundException("Pedido con código " + codPedido + " no encontrado"));
+
+        if ("CANCELADO".equalsIgnoreCase(pedido.getNomEstado())) {
+            throw new IllegalStateException("El pedido ya se encuentra cancelado");
         }
-        pedido.setCodEstado(estadoPedido.getCodEstado());
-        pedido.setNomEstado(estadoPedido.getNomEstado());
-        pedidoRepository.save(pedido);
-        return true;
+
+        EstadoPedido estadoCancelado = estadoPedidoRepository.findByNomEstadoIgnoreCase("CANCELADO")
+                .orElseThrow(() -> new EntityNotFoundException("No se encontró el estado 'CANCELADO'"));
+
+        pedido.setCodEstado(estadoCancelado.getCodEstado());
+        pedido.setNomEstado(estadoCancelado.getNomEstado());
+        return pedidoRepository.save(pedido);
     }
 }

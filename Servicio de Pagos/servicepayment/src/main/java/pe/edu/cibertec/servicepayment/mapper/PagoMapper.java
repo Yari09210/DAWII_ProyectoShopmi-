@@ -16,7 +16,6 @@ public final class PagoMapper {
         }
         return Pago.builder()
                 .codPedido(dto.getCodPedido())
-                .metodoPago(dto.getMetodoPago())
                 .precioTotal(dto.getPrecioTotal())
                 .build();
     }

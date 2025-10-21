@@ -29,6 +29,7 @@ public final class PedidoMapper {
                 .codPedido(entity.getCodpedido())
                 .cliente(entity.getNomusuario())
                 .fecPed(entity.getFecped())
+                .PrecioTotal(entity.getPreciototal())
                 .codEstado(entity.getCodEstado())
                 .build();
     }

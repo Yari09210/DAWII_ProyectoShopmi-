@@ -13,5 +13,4 @@ public class PagoResponseDTO {
     private Long codPago;
     private Long codPedido;
     private String estadoPago;
-    private String mensaje;
 }

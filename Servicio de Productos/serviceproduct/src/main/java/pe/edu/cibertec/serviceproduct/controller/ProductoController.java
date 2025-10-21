@@ -108,7 +108,7 @@ public class ProductoController {
     //Guardar producto nuevo
     @PostMapping(value = "/RegistrarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<Map<String, String>> registrarProducto(
+    public ResponseEntity<ApiResultado> registrarProducto(
             @RequestPart("producto") String productoJson,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
         try {
@@ -127,24 +127,36 @@ public class ProductoController {
                 }
             }
             // Guardar producto
-            productoService.guardarProducto(ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo));
+            Producto productoGuardado = productoService.guardarProducto(
+                    ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo)
+            );
             // Mensaje de respuesta condicional
             String mensaje = imagenGuardada
-                    ? "Producto registrado exitosamente."
-                    : "Producto registrado con éxito. No se pudo guardar la imagen.";
+                    ? "Producto registrado"
+                    : "Producto registrado. No se pudo guardar la imagen.";
 
-            return ResponseEntity.ok(Map.of("mensaje", mensaje));
+            ApiResultado resultado = ApiResultado.builder()
+                    .status(HttpStatus.CREATED.value())
+                    .message(mensaje)
+                    .data(productoGuardado)
+                    .build();
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(resultado);
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.internalServerError()
-                    .body(Map.of("error", "Error al registrar el producto: " + e.getMessage()));
+            ApiResultado error = ApiResultado.builder()
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                    .message("Error al registrar el producto: " + e.getMessage())
+                    .data(null)
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 
     //Actualizar un producto por su Id
     @PutMapping(value = "/ActualizarProducto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<Map<String, String>> actualizarProducto(
+    public ResponseEntity<ApiResultado> actualizarProducto(
             @RequestPart("producto") String productoJson,
             @RequestPart(value = "imagen", required = false) MultipartFile imagen) {
         try {
@@ -161,27 +173,47 @@ public class ProductoController {
             }
 
             Producto productoActualizar = ProductoMapper.requestDTOToEntity(productoForm, nombreArchivo);
-            productoService.actualizarProducto(productoActualizar);
+            Producto actualizado = productoService.actualizarProducto(productoActualizar);
 
-            return ResponseEntity.ok(Map.of("mensaje", "Producto actualizado exitosamente"));
+            ApiResultado resultado = ApiResultado.builder()
+                    .status(HttpStatus.OK.value())
+                    .message("Producto " + actualizado.getCodproducto() + "actualizado")
+                    .data(actualizado)
+                    .build();
+
+            return ResponseEntity.ok(resultado);
+
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.internalServerError()
-                    .body(Map.of("error", "Error al actualizar el producto:" + e.getMessage()));
+            ApiResultado error = ApiResultado.builder()
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                    .message("Error al actualizar el producto: " + e.getMessage())
+                    .data(null)
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 
     //Desactivar estado(Habilitado - Deshabilitado) de un producto por su Id
     @PatchMapping("/CambiarEstadoProducto/{codProducto}")
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<Map<String, String>> cambiarEstadoProducto(@PathVariable Long codProducto) {
+    public ResponseEntity<ApiResultado> cambiarEstadoProducto(@PathVariable Long codProducto) {
         boolean resultado = productoService.cambiarEstadoProducto(codProducto);
 
         if (resultado) {
-            return ResponseEntity.ok(Map.of("mensaje", "Estado del producto actualizado correctamente"));
+            ApiResultado ok = ApiResultado.builder()
+                    .status(HttpStatus.OK.value())
+                    .message("Estado del producto actualizado")
+                    .data(Map.of("codProducto", codProducto))
+                    .build();
+            return ResponseEntity.ok(ok);
         } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "Producto no encontrado"));
+            ApiResultado error = ApiResultado.builder()
+                    .status(HttpStatus.NOT_FOUND.value())
+                    .message("Producto no encontrado.")
+                    .data(null)
+                    .build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
         }
     }
 }

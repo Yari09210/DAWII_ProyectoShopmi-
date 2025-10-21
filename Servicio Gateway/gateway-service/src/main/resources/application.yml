@@ -63,6 +63,13 @@ spring:
           filters:
             - StripPrefix=0
 
+        - id: servicepayment
+          uri: http://localhost:8085
+          predicates:
+            - Path=/pagos/**
+          filters:
+            - StripPrefix=0
+
         - id: imagenesproductos
           uri: http://localhost:8084
           predicates:

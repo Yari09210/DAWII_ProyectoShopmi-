@@ -78,7 +78,6 @@ public class GlobalExceptionHandler {
         ApiResultado body = ApiResultado.builder()
                 .status(status.value())
                 .message(msg)
-                .path(path)
                 .build();
         return ResponseEntity.status(status).body(body);
     }

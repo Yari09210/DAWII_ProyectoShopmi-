@@ -1,6 +1,5 @@
 package pe.edu.cibertec.serviceorder.controller;
 
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +13,6 @@ import pe.edu.cibertec.serviceorder.service.DetallePedidoService;
 import pe.edu.cibertec.serviceorder.service.EstadoPedidoService;
 import pe.edu.cibertec.serviceorder.service.PedidoService;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/pedidos")
@@ -39,7 +37,7 @@ public class PedidoController {
     @GetMapping("/ObtenerPedido/{codPedido}")
     public ResponseEntity<PedidoDetalleResponseDTO> obtenerPedido(@PathVariable Long codPedido){
         PedidoOneResponseDTO pedido = pedidoService.obtenerPedido(codPedido)
-                                                            .map(PedidoMapper::entityToOneResponseDto)
+                                                            .map(PedidoMapper::toOneResponseDto)
                                                             .orElseThrow();
         List<DetallePedidoResponseDTO> detalles = detallePedidoService.obtenerDetallesPorPedido(codPedido);
         PedidoDetalleResponseDTO response = new PedidoDetalleResponseDTO(pedido, detalles);
@@ -50,41 +48,49 @@ public class PedidoController {
     @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<List<PedidoResponseDTO>> obtenerPedidosPorUsuario(@PathVariable Long codUsuario){
         List<Pedido> listaPedidos = pedidoService.obtenerPedidosPorUsuario(codUsuario);
-        List<PedidoResponseDTO> response = listaPedidos.stream().map(PedidoMapper::entityToResponseDto).toList();
+        List<PedidoResponseDTO> response = listaPedidos.stream().map(PedidoMapper::toResponseDto).toList();
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/RegistrarPedido")
-    @PreAuthorize("hasAnyRole('CLIENTE')")
+    @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<ApiResultado> registrarPedido(@RequestBody PedidoDetalleRequestDTO dto){
+
         var pedidoCreado = pedidoService.crearPedido(dto);
         ApiResultado response = ApiResultado.builder()
-                .status(HttpStatus.OK.value())
-                .message("Pedido " + pedidoCreado.getCodPedido() + " registrado correctamente.")
+                .status(HttpStatus.CREATED.value())
+                .message("Pedido " + pedidoCreado.getCodPedido() + " registrado")
                 .data(pedidoCreado)
                 .build();
-        return ResponseEntity.ok(response);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/ActualizarPedido/{codPedido}")
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<?> actualizarPedido(@PathVariable Long codPedido, @RequestParam Long codEstado){
-        try {
-            Pedido actualizado = pedidoService.actualizarPedido(codPedido, codEstado);
-            return ResponseEntity.ok(Map.of("mensaje", "Pedido " + actualizado.getCodpedido() + " actualizado"));
-        } catch(EntityNotFoundException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<ApiResultado> actualizarPedido(@PathVariable Long codPedido, @RequestParam Long codEstado){
+        Pedido pedidoActualizado = pedidoService.actualizarPedido(codPedido, codEstado);
+
+        ApiResultado response = ApiResultado.builder()
+                .status(HttpStatus.OK.value())
+                .message("Pedido " + pedidoActualizado.getCodpedido() + " actualizado")
+                .data(pedidoActualizado)
+                .build();
+
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/EliminarPedido/{codPedido}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    //@PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<?> eliminarPedido(@PathVariable Long codPedido){
-        try {
-            pedidoService.eliminarPedido(codPedido);
-            return ResponseEntity.ok(Map.of("mensaje", "Su pedido se ha eliminado"));
-        } catch(EntityNotFoundException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Pedido pedidoCancelado = pedidoService.eliminarPedido(codPedido);
+
+        ApiResultado response = ApiResultado.builder()
+                .status(HttpStatus.OK.value())
+                .message("El pedido " + pedidoCancelado.getCodpedido() + " cancelado")
+                .data(pedidoCancelado)
+                .build();
+
+        return ResponseEntity.ok(response);
     }
 }
