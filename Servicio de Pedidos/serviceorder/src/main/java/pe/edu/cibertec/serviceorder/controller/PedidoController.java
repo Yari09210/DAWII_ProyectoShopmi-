@@ -8,14 +8,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.cibertec.commondto.dto.*;
 import pe.edu.cibertec.serviceorder.client.ProductoClient;
-import pe.edu.cibertec.serviceorder.mapper.DetallePedidoMapper;
 import pe.edu.cibertec.serviceorder.mapper.PedidoMapper;
-import pe.edu.cibertec.serviceorder.model.DetallePedido;
 import pe.edu.cibertec.serviceorder.model.Pedido;
 import pe.edu.cibertec.serviceorder.service.DetallePedidoService;
 import pe.edu.cibertec.serviceorder.service.EstadoPedidoService;
 import pe.edu.cibertec.serviceorder.service.PedidoService;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
