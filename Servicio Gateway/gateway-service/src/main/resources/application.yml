@@ -17,7 +17,6 @@ spring:
               - PUT
               - PATCH
               - DELETE
-              - OPTIONS
             allowedHeaders: "*"
             allowCredentials: true
       routes:
@@ -74,19 +73,5 @@ spring:
           uri: http://localhost:8084
           predicates:
             - Path=/imagenes/productos/**
-          filters:
-            - StripPrefix=0
-
-        - id: imagenescategorias
-          uri: http://localhost:8082
-          predicates:
-            - Path=/imagenes/categorias/**
-          filters:
-            - StripPrefix=0
-
-        - id: imagenesmarcas
-          uri: http://localhost:8082
-          predicates:
-            - Path=/imagenes/marcas/**
           filters:
             - StripPrefix=0

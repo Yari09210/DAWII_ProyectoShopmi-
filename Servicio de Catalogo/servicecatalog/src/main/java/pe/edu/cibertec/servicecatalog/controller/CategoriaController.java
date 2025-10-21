@@ -28,7 +28,6 @@ public class CategoriaController {
                     dto.setName(cat.getNombre());
                     return dto;
                 }).toList();
-
         return ResponseEntity.ok(response);
     }
 
