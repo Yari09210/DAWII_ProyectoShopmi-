@@ -59,13 +59,11 @@ public class ProductoService {
         }).orElse(false);
     }
 
-    public boolean actualizarStockProducto(Long id, int cantidad){
+    public void actualizarStockProducto(Long id, int cantidad){
         Producto producto = productoRepository.findById(id).orElse(null);
-        if(producto == null){
-            return false;
+        if(producto != null){
+            producto.setStock(producto.getStock() - cantidad);
+            productoRepository.save(producto);
         }
-        producto.setStock(producto.getStock() - cantidad);
-        productoRepository.save(producto);
-        return true;
     }
 }

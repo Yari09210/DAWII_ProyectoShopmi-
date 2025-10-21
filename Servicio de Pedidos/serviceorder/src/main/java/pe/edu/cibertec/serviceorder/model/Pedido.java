@@ -2,6 +2,7 @@ package pe.edu.cibertec.serviceorder.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import lombok.Builder;
 import lombok.Data;
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "PEDIDO")
 @Data
+@Builder
 public class Pedido {
 
     @Id

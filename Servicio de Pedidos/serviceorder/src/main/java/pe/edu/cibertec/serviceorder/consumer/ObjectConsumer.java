@@ -18,13 +18,13 @@ public class ObjectConsumer {
 
     @RabbitListener(queues = "${app.queue.name:paymentQueue}")
     public void receiveEvent(PagoResponseDTO dto) {
-        if ("confirmado".equalsIgnoreCase(dto.getEstadoPago())) {
+        if ("CONFIRMADO".equalsIgnoreCase(dto.getEstadoPago())) {
             EstadoPedido estado = estadoPedidoService.findByNomEstado("Pagado").orElse(null);
             if (estado != null) {
                 pedidoService.actualizarPedido(dto.getCodPedido(), estado.getCodEstado());
-                System.out.println("Pedido actualizado a 'Pagado'");
+                System.out.println("Pedido actualizado a 'Pagado' (pedido: " + dto.getCodPedido() + ")");
             } else {
-                System.err.println("Estado 'Pagado' no encontrado en la BD");
+                System.err.println("Estado 'Pagado' no encontrado");
             }
         }
     }

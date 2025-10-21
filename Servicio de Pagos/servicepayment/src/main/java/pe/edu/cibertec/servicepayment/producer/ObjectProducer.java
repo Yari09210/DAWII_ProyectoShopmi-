@@ -7,22 +7,20 @@ import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
 import pe.edu.cibertec.servicepayment.mapper.PagoMapper;
 import pe.edu.cibertec.servicepayment.model.Pago;
 
-import java.util.Map;
-
 @Service
 public class ObjectProducer {
     private final RabbitTemplate rabbitTemplate;
+
+    @Value("${app.queue.name:paymentQueue}")
+    private String queueName;
 
     public ObjectProducer(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    @Value("${app.queue.name:paymentQueue}")
-    private String queueName;
-
-    public void sendUserEvent(Pago pago){
-        PagoResponseDTO dto = PagoMapper.entityToResponse(pago);
-        rabbitTemplate.convertAndSend(queueName, pago);
-        System.out.println("Mensaje enviado");
+    public void sendUserEvent(Pago pago) {
+        PagoResponseDTO dto = PagoMapper.toResponseDto(pago);
+        rabbitTemplate.convertAndSend(queueName, dto);
+        System.out.println("Mensaje enviado a RabbitMQ: " + dto);
     }
 }

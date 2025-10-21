@@ -1,5 +1,6 @@
 package pe.edu.cibertec.commondto.dto;
 
+import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 
@@ -7,7 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
-@RequiredArgsConstructor
+@Builder
 public class PedidoOneResponseDTO {
 
     private Long codPedido;

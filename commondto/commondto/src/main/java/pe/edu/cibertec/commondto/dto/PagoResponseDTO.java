@@ -1,12 +1,17 @@
 package pe.edu.cibertec.commondto.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 
 @Data
-@RequiredArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class PagoResponseDTO {
     private Long codPago;
     private Long codPedido;
     private String estadoPago;
+    private String mensaje;
 }

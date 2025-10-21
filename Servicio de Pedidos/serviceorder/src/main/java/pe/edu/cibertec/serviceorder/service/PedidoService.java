@@ -18,8 +18,8 @@ import pe.edu.cibertec.serviceorder.producer.ObjectProducer;
 import pe.edu.cibertec.serviceorder.repository.DetallePedidoRepository;
 import pe.edu.cibertec.serviceorder.repository.EstadoPedidoRepository;
 import pe.edu.cibertec.serviceorder.repository.PedidoRepository;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -39,7 +39,7 @@ public class PedidoService {
     private UsuarioClient usuarioClient;
 
     public List<PedidoResponseDTO> listarPedidos(){
-        return pedidoRepository.findAllByOrderByFecpedDesc().stream().map(PedidoMapper::entityToResponseDto).toList();
+        return pedidoRepository.findAllByOrderByFecpedDesc().stream().map(PedidoMapper::toResponseDto).toList();
     }
 
     public List<Pedido> obtenerPedidosPorUsuario(Long codUsuario){
@@ -51,58 +51,64 @@ public class PedidoService {
     }
 
     @Transactional
-    public Pedido crearPedido(PedidoDetalleRequestDTO request){
+    public PedidoResponseDTO crearPedido(PedidoDetalleRequestDTO request){
+        if (request.getFecPed() == null || request.getFecPed().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha del pedido no es válida.");
+        }
 
-        for(DetallePedidoRequestDTO detalle : request.getDetallePedido()){
+        int cantidadTotal = 0;
+
+        for (DetallePedidoRequestDTO detalle : request.getDetallePedido()) {
             Long codProducto = detalle.getCodProducto();
             int cantidad = detalle.getCantidad();
 
-            Boolean stockDisponible;
-            try{
-                stockDisponible = productoClient.verificarStockProducto(codProducto, cantidad);
-            } catch (Exception e) {
-                throw new RuntimeException("Error al verificar el stock del producto " + codProducto);
-            }
-
-            if (Boolean.FALSE.equals(stockDisponible)) {
+            boolean stockDisponible = productoClient.verificarStockProducto(codProducto, cantidad);
+            if (!stockDisponible) {
                 throw new IllegalArgumentException("Stock insuficiente para el producto " + codProducto);
             }
+
+            cantidadTotal += cantidad;
         }
 
-        UsuarioResponseDTO usuario = usuarioClient.findById(request.getCodUsuario());
-        Pedido pedido = PedidoMapper.requestDtoToEntity(request, usuario.getNombre() + " " + usuario.getApellido());
+        var usuario = usuarioClient.findById(request.getCodUsuario());
+        var estadoPedido = estadoPedidoRepository.findById(request.getCodEstado())
+                .orElseThrow(() -> new IllegalArgumentException("Estado no encontrado"));
+        var pedido = PedidoMapper.toEntity(
+                request,
+                usuario.getNombre() + " " + usuario.getApellido(),
+                estadoPedido.getNomEstado(),
+                cantidadTotal
+        );
+        var creado = pedidoRepository.save(pedido);
 
-        Pedido creado = pedidoRepository.save(pedido);
-        for(DetallePedidoRequestDTO detalle : request.getDetallePedido()){
-            ProductoResponseDTO producto = productoClient.obtenerProducto(detalle.getCodProducto());
-            if(producto != null){
-                DetallePedidoId id = new DetallePedidoId();
-                id.setCodpedido(creado.getCodpedido());
-                id.setCodproducto(producto.getCodProducto());
-                DetallePedido detallePedido = new DetallePedido();
-                detallePedido.setId(id);
-                detallePedido.setNomproducto(producto.getNomProducto());
-                detallePedido.setImgproducto(producto.getImgProducto());
-                detallePedido.setPreUni(producto.getPreUni());
-                detallePedido.setCantidad(detalle.getCantidad());
-                detallePedidoRepository.save(detallePedido);
-            }
+        for (DetallePedidoRequestDTO detalle : request.getDetallePedido()) {
+            var producto = productoClient.obtenerProducto(detalle.getCodProducto());
+            if (producto == null) continue;
+            DetallePedido detallePedido = new DetallePedido();
+            DetallePedidoId id = new DetallePedidoId(creado.getCodpedido(), producto.getCodProducto());
+
+            detallePedido.setId(id);
+            detallePedido.setNomproducto(producto.getNomProducto());
+            detallePedido.setImgproducto(producto.getImgProducto());
+            detallePedido.setPreUni(producto.getPreUni());
+            detallePedido.setCantidad(detalle.getCantidad());
+
+            detallePedidoRepository.save(detallePedido);
         }
 
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
-            public void afterCommit(){
-                Map<Long, Integer> productos = request.getDetallePedido().stream()
+            public void afterCommit() {
+                var productos = request.getDetallePedido().stream()
                         .collect(Collectors.toMap(
                                 DetallePedidoRequestDTO::getCodProducto,
                                 DetallePedidoRequestDTO::getCantidad,
                                 Integer::sum
                         ));
-
                 objectProducer.sendUserEvent(productos);
             }
         });
-        return creado;
+        return PedidoMapper.toResponseDto(creado);
     }
 
     public Pedido actualizarPedido(Long codPedido, Long codEstado){

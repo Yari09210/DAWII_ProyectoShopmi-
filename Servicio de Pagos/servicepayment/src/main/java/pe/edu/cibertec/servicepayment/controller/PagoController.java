@@ -1,15 +1,16 @@
 package pe.edu.cibertec.servicepayment.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import pe.edu.cibertec.commondto.dto.ApiResultado;
 import pe.edu.cibertec.commondto.dto.PagoRequestDTO;
-import pe.edu.cibertec.servicepayment.mapper.PagoMapper;
-import pe.edu.cibertec.servicepayment.model.Pago;
+import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
 import pe.edu.cibertec.servicepayment.service.PagoService;
 
 @RestController
@@ -20,11 +21,24 @@ public class PagoController {
     private PagoService pagoService;
 
     @PostMapping("/realizarPago")
-    @PreAuthorize("hasAnyRole('CLIENTE')")
-    public ResponseEntity<String> realizarPago(@RequestBody PagoRequestDTO pagoRequestDTO){
-        Pago pago = PagoMapper.requestDTOToEntity(pagoRequestDTO);
-        Pago pagoRealizado = pagoService.save(pago);
-        return ResponseEntity.ok("Su pago se encuentra en estado: " + pagoRealizado.getEstadoPago());
+    @PreAuthorize("hasRole('CLIENTE')")
+    public ResponseEntity<ApiResultado> realizarPago(@RequestBody PagoRequestDTO pagoRequestDTO) {
+        try {
+            PagoResponseDTO pagoProcesado = pagoService.save(pagoRequestDTO);
+            ApiResultado resultado = ApiResultado.builder()
+                    .status(HttpStatus.OK.value())
+                    .message("Pago realizado para pedido " + pagoProcesado.getCodPedido())
+                    .data(pagoProcesado)
+                    .build();
+            return ResponseEntity.ok(resultado);
+        } catch (Exception e) {
+            ApiResultado error = ApiResultado.builder()
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                    .message("Error en el proceso de pago: " + e.getMessage())
+                    .data(null)
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
     }
 
 }

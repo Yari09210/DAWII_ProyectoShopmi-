@@ -40,7 +40,6 @@ public class PedidoController {
     }
 
     @GetMapping("/ObtenerPedido/{codPedido}")
-    //@PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<PedidoDetalleResponseDTO> obtenerPedido(@PathVariable Long codPedido){
         PedidoOneResponseDTO pedido = pedidoService.obtenerPedido(codPedido)
                                                             .map(PedidoMapper::entityToOneResponseDto)
@@ -60,29 +59,22 @@ public class PedidoController {
 
     @PostMapping("/RegistrarPedido")
     @PreAuthorize("hasAnyRole('CLIENTE')")
-    public ResponseEntity<?> registrarPedido(@RequestBody PedidoDetalleRequestDTO pedidoDetallePedido){
-        //Validación de fecha
-        if (pedidoDetallePedido.getFecPed().isBefore(LocalDate.now())) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", "La fecha del pedido no es válida."));
-        }
-
-        try {
-            Pedido creado = pedidoService.crearPedido(pedidoDetallePedido);
-            return ResponseEntity.ok(Map.of("mensaje", "¡Éxito! Pedido " + creado.getCodpedido() + " registrado"));
-        //Errores controlados
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
-        } catch (Exception e){
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("mensaje", e.getMessage()));
-        }
+    public ResponseEntity<ApiResultado> registrarPedido(@RequestBody PedidoDetalleRequestDTO dto){
+        var pedidoCreado = pedidoService.crearPedido(dto);
+        ApiResultado response = ApiResultado.builder()
+                .status(HttpStatus.OK.value())
+                .message("Pedido " + pedidoCreado.getCodPedido() + " registrado correctamente.")
+                .data(pedidoCreado)
+                .build();
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/ActualizarPedido/{codPedido}")
     @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<?> actualizarPedido(@PathVariable Long codPedido, @RequestBody Long codEstado){
+    public ResponseEntity<?> actualizarPedido(@PathVariable Long codPedido, @RequestParam Long codEstado){
         try {
             Pedido actualizado = pedidoService.actualizarPedido(codPedido, codEstado);
-            return ResponseEntity.ok(Map.of("mensaje", "Éxito! Pedido " + actualizado.getCodpedido() + " actualizado"));
+            return ResponseEntity.ok(Map.of("mensaje", "Pedido " + actualizado.getCodpedido() + " actualizado"));
         } catch(EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
         }

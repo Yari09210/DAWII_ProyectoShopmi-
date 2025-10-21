@@ -28,7 +28,6 @@ public class UserController {
     }
 
     @GetMapping("/findById/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id){
         return userService.findById(id)
                 .map(UserMapper::convertToDTO)
