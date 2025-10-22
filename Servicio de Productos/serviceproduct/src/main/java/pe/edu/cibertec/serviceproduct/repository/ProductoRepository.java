@@ -17,7 +17,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
                 AND (:precioMin IS NULL OR p.preuni >= :precioMin)
                 AND (:precioMax IS NULL OR p.preuni <= :precioMax)
                 ORDER BY p.preuni ASC
-            """)
+            """) //Consulta JPQL
     List<Producto> filtrarProductosPorCategoria(
             @Param("codCategoria") Long codCategoria,
             @Param("codMarca") Long codMarca,

@@ -93,22 +93,10 @@ public class PedidoService {
             detallePedido.setCantidad(detalle.getCantidad());
             detallePedidoRepository.save(detallePedido);
         }
-
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                var productos = request.getDetallePedido().stream()
-                        .collect(Collectors.toMap(
-                                DetallePedidoRequestDTO::getCodProducto,
-                                DetallePedidoRequestDTO::getCantidad,
-                                Integer::sum
-                        ));
-                objectProducer.sendUserEvent(productos);
-            }
-        });
         return PedidoMapper.toResponseDto(creado);
     }
 
+    @Transactional
     public Pedido actualizarPedido(Long codPedido, Long codEstado) {
         Pedido pedido = pedidoRepository.findById(codPedido)
                 .orElseThrow(() -> new EntityNotFoundException("Pedido con código " + codPedido + " no encontrado"));
@@ -122,7 +110,24 @@ public class PedidoService {
 
         pedido.setCodEstado(estadoPedido.getCodEstado());
         pedido.setNomEstado(estadoPedido.getNomEstado());
-        return pedidoRepository.save(pedido);
+        var actualizado = pedidoRepository.save(pedido);
+
+        if ("Pagado".equalsIgnoreCase(estadoPedido.getNomEstado())) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    var detalles = detallePedidoRepository.findByIdCodpedido(codPedido);
+                    var productos = detalles.stream()
+                            .collect(Collectors.toMap(
+                                    d -> d.getId().getCodproducto(),
+                                    DetallePedido::getCantidad,
+                                    Integer::sum
+                            ));
+                    objectProducer.sendUserEvent(productos);
+                }
+            });
+        }
+        return actualizado;
     }
 
     public Pedido eliminarPedido(Long codPedido) {

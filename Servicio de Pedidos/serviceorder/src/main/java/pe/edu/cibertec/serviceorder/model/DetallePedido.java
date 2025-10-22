@@ -29,9 +29,9 @@ public class DetallePedido {
     @Column(name = "CANTIDAD", nullable = false)
     private int cantidad;
 
-    @Column(name = "FECHACREACION")
+    @Column(name = "FECHACREACION",  updatable = false, insertable = false)
     private LocalDateTime fechaCreacion;
 
-    @Column(name = "FECHAACTUALIZA")
+    @Column(name = "FECHAACTUALIZA", insertable = false)
     private LocalDateTime fechaActualiza;
 }

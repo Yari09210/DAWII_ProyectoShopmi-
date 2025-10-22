@@ -9,7 +9,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import pe.edu.cibertec.commondto.dto.UsuarioRequestDTO;
 import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -43,9 +42,15 @@ public class UserService {
                 .ifPresent(user -> {
                     throw new IllegalArgumentException("Correo ya registrado");
                 });
+
         userRepository.findByNumeroDocumento(usuarioRequestDTO.getNumeroDocumento())
                 .ifPresent(user -> {
                     throw new IllegalArgumentException("DNI ya registrado");
+                });
+
+        userRepository.findByTelefono(usuarioRequestDTO.getTelefono())
+                .ifPresent(user -> {
+                    throw new IllegalArgumentException("Teléfono ya registrado");
                 });
 
         var role = roleRepository.findByName(roleName)
@@ -53,12 +58,5 @@ public class UserService {
 
         var user = UserMapper.toEntity(usuarioRequestDTO, role, encoder);
         return UserMapper.toDto(userRepository.save(user));
-    }
-
-    public User enable(Long id, boolean enabled){
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado con id: " + id));
-        user.setEnabled(enabled);
-        return userRepository.save(user);
     }
 }

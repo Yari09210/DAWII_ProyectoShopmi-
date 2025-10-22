@@ -1,6 +1,7 @@
 package pe.edu.cibertec.serviceproduct.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -50,7 +51,7 @@ public class ProductoService {
 
     public ProductoResponseDTO obtenerProductoPorId(Long codProducto) {
         Producto producto = productoRepository.findById(codProducto)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
 
         String nomCategoria = Optional.ofNullable(categoriaClient.buscarCategoria(producto.getCodcategoria()))
                 .map(CategoriaResponseDTO::getNomcategoria)
@@ -65,13 +66,13 @@ public class ProductoService {
 
     public boolean verificarStockProducto(Long codProducto, int cantidad){
         Producto existente = productoRepository.findById(codProducto)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
         return (existente.getStock() >= cantidad);
     }
 
     public void actualizarStockProducto(Long id, int cantidad){
         Producto existente = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+                .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
         existente.setStock(existente.getStock() - cantidad);
         productoRepository.save(existente);
     }
@@ -122,7 +123,7 @@ public class ProductoService {
             ProductoRequestDTO dto = objectMapper.readValue(productoJson, ProductoRequestDTO.class);
 
             Producto existente = productoRepository.findById(dto.getCodProducto())
-                    .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+                    .orElseThrow(() -> new EntityNotFoundException("Producto no encontrado"));
 
             String nombreArchivo = existente.getImgproducto();
 
