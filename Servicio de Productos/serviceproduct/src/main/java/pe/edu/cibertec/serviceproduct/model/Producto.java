@@ -2,6 +2,8 @@ package pe.edu.cibertec.serviceproduct.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.GenerationTime;
 import java.time.LocalDateTime;
 
 @Entity
@@ -38,9 +40,11 @@ public class Producto {
     @Column(name = "ESTPRODUCTO", nullable = false)
     private boolean estproducto;
 
+    @Generated(value = GenerationTime.ALWAYS)
     @Column(name = "FECHACREACION", insertable = false, updatable = false)
     private LocalDateTime fechacreacion;
 
+    @Generated(value = GenerationTime.ALWAYS)
     @Column(name = "FECHAACTUALIZA", insertable = false, updatable = false)
     private LocalDateTime fechaactualiza;
 }
