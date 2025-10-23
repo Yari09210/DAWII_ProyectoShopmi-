@@ -3,7 +3,7 @@ package pe.edu.cibertec.serviceorder.consumer;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
+import pe.edu.cibertec.serviceorder.dto.PagoResponseDTO;
 import pe.edu.cibertec.serviceorder.model.EstadoPedido;
 import pe.edu.cibertec.serviceorder.service.EstadoPedidoService;
 import pe.edu.cibertec.serviceorder.service.PedidoService;

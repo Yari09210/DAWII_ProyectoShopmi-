@@ -3,8 +3,8 @@ package pe.edu.cibertec.serviceorder.client;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
 import pe.edu.cibertec.serviceorder.config.FeignClientConfig;
+import pe.edu.cibertec.serviceorder.dto.UsuarioResponseDTO;
 
 @FeignClient(
         name = "security",

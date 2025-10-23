@@ -1,6 +1,6 @@
 package pe.edu.cibertec.servicecatalog.mapper;
 
-import pe.edu.cibertec.commondto.dto.MarcaResponseDTO;
+import pe.edu.cibertec.servicecatalog.dto.MarcaResponseDTO;
 import pe.edu.cibertec.servicecatalog.entity.Marca;
 
 public class MarcaMapper {

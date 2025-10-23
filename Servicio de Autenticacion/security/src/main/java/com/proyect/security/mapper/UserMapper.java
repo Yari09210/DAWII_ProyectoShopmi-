@@ -1,10 +1,10 @@
 package com.proyect.security.mapper;
 
+import com.proyect.security.dto.UsuarioRequestDTO;
+import com.proyect.security.dto.UsuarioResponseDTO;
 import com.proyect.security.model.User;
 import com.proyect.security.model.Role;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import pe.edu.cibertec.commondto.dto.UsuarioRequestDTO;
-import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
 
 public class UserMapper {
 

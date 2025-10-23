@@ -2,8 +2,8 @@ package pe.edu.cibertec.servicepayment.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pe.edu.cibertec.commondto.dto.PagoRequestDTO;
-import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
+import pe.edu.cibertec.servicepayment.dto.PagoRequestDTO;
+import pe.edu.cibertec.servicepayment.dto.PagoResponseDTO;
 import pe.edu.cibertec.servicepayment.mapper.PagoMapper;
 import pe.edu.cibertec.servicepayment.model.Pago;
 import pe.edu.cibertec.servicepayment.producer.ObjectProducer;

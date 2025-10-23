@@ -1,7 +1,7 @@
 package pe.edu.cibertec.serviceproduct.mapper;
 
-import pe.edu.cibertec.commondto.dto.ProductoRequestDTO;
-import pe.edu.cibertec.commondto.dto.ProductoResponseDTO;
+import pe.edu.cibertec.serviceproduct.dto.ProductoRequestDTO;
+import pe.edu.cibertec.serviceproduct.dto.ProductoResponseDTO;
 import pe.edu.cibertec.serviceproduct.model.Producto;
 
 public class ProductoMapper {

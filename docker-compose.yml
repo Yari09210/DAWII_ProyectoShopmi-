@@ -1,0 +1,165 @@
+version: "3.9"
+
+name: shopmi
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  mysql_data:
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: shopmi
+      MYSQL_PASSWORD: shopmi
+      # Si quisieras una sola DB, podrías usar MYSQL_DATABASE: shopmi
+      # Como usaremos varias DBs, las creamos con scripts de init.
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      - backend
+
+  # === Microservicios Spring Boot ===
+  # Ajusta SERVER_PORT si tus servicios ya tienen otro puerto.
+
+  auth-service:
+    build:
+      context: "./Servicio de Autenticacion"
+      dockerfile: Dockerfile
+    container_name: auth-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/BD_SHOPMI_AUTENTICACION?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8081
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend
+
+  catalogo-service:
+    build:
+      context: "./Servicio de Catalogo"
+      dockerfile: Dockerfile
+    container_name: catalogo-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/BD_SHOPMI_CATALOGO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8082
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend
+
+  productos-service:
+    build:
+      context: "./Servicio de Productos"
+      dockerfile: Dockerfile
+    container_name: productos-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/BD_SHOPMI_PRODUCTO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8084
+    ports:
+      - "8084:8084"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend
+
+  pedidos-service:
+    build:
+      context: "./Servicio de Pedidos"
+      dockerfile: Dockerfile
+    container_name: pedidos-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/BD_SHOPMI_PEDIDO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8083
+    ports:
+      - "8083:8083"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend
+
+  pagos-service:
+    build:
+      context: "./Servicio de Pagos"
+      dockerfile: Dockerfile
+    container_name: pagos-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/BD_SHOPMI_PAGO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8085
+    ports:
+      - "8085:8085"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend
+
+  gateway:
+    build:
+      context: "./Servicio Gateway"
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+      URL_AUTH: "http://auth-service:8081"
+      URL_CATALOGO: "http://catalogo-service:8082"
+      URL_PRODUCTOS: "http://productos-service:8084"
+      URL_PEDIDOS: "http://pedidos-service:8083"
+      URL_PAGOS: "http://pagos-service:8085"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - catalogo-service
+      - productos-service
+      - pedidos-service
+      - pagos-service
+    networks:
+      - backend

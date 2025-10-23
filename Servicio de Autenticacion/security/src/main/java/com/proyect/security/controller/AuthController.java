@@ -1,5 +1,6 @@
 package com.proyect.security.controller;
 
+import com.proyect.security.dto.*;
 import com.proyect.security.mapper.UserMapper;
 import com.proyect.security.model.User;
 import com.proyect.security.model.RefreshToken;
@@ -16,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.cibertec.commondto.dto.*;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;

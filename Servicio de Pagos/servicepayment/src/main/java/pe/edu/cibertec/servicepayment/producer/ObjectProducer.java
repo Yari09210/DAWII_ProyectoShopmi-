@@ -3,7 +3,7 @@ package pe.edu.cibertec.servicepayment.producer;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
+import pe.edu.cibertec.servicepayment.dto.PagoResponseDTO;
 import pe.edu.cibertec.servicepayment.mapper.PagoMapper;
 import pe.edu.cibertec.servicepayment.model.Pago;
 

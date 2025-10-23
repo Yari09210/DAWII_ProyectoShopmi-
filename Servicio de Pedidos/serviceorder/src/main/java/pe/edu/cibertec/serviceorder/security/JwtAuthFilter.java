@@ -15,7 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.security.core.context.*;
-import pe.edu.cibertec.commondto.dto.ApiResultado;
+import pe.edu.cibertec.serviceorder.dto.ApiResultado;
+
 import java.io.IOException;
 import java.util.List;
 

@@ -15,7 +15,8 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
-import pe.edu.cibertec.commondto.dto.ApiResultado;
+import pe.edu.cibertec.servicepayment.dto.ApiResultado;
+
 import java.io.IOException;
 import java.util.List;
 

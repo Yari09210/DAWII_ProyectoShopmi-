@@ -1,6 +1,7 @@
 package com.proyect.security.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.proyect.security.dto.ApiResultado;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -15,8 +16,6 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
-import pe.edu.cibertec.commondto.dto.ApiResultado;
-
 import java.io.IOException;
 import java.util.List;
 

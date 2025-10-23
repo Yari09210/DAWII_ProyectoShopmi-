@@ -2,9 +2,9 @@ package pe.edu.cibertec.serviceorder.mapper;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import pe.edu.cibertec.commondto.dto.PedidoDetalleRequestDTO;
-import pe.edu.cibertec.commondto.dto.PedidoOneResponseDTO;
-import pe.edu.cibertec.commondto.dto.PedidoResponseDTO;
+import pe.edu.cibertec.serviceorder.dto.PedidoDetalleRequestDTO;
+import pe.edu.cibertec.serviceorder.dto.PedidoOneResponseDTO;
+import pe.edu.cibertec.serviceorder.dto.PedidoResponseDTO;
 import pe.edu.cibertec.serviceorder.model.Pedido;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

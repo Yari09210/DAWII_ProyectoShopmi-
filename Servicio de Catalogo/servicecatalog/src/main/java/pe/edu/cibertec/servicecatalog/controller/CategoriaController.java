@@ -2,8 +2,8 @@ package pe.edu.cibertec.servicecatalog.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.cibertec.commondto.dto.CategoriaResponseDTO;
-import pe.edu.cibertec.commondto.dto.SelectResponseDTO;
+import pe.edu.cibertec.servicecatalog.dto.CategoriaResponseDTO;
+import pe.edu.cibertec.servicecatalog.dto.SelectResponseDTO;
 import pe.edu.cibertec.servicecatalog.entity.Categoria;
 import pe.edu.cibertec.servicecatalog.mapper.CategoriaMapper;
 import pe.edu.cibertec.servicecatalog.service.CategoriaService;

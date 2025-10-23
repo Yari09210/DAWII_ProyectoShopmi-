@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import pe.edu.cibertec.commondto.dto.ApiResultado;
-import pe.edu.cibertec.commondto.dto.PagoRequestDTO;
-import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
+import pe.edu.cibertec.servicepayment.dto.ApiResultado;
+import pe.edu.cibertec.servicepayment.dto.PagoRequestDTO;
+import pe.edu.cibertec.servicepayment.dto.PagoResponseDTO;
 import pe.edu.cibertec.servicepayment.service.PagoService;
 
 @RestController

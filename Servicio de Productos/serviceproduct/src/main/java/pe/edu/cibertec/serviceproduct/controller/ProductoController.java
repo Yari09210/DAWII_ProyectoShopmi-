@@ -7,7 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import pe.edu.cibertec.commondto.dto.*;
+import pe.edu.cibertec.serviceproduct.dto.ApiResultado;
+import pe.edu.cibertec.serviceproduct.dto.ProductoResponseDTO;
 import pe.edu.cibertec.serviceproduct.service.ProductoService;
 import java.util.List;
 

@@ -1,7 +1,7 @@
 package pe.edu.cibertec.servicepayment.mapper;
 
-import pe.edu.cibertec.commondto.dto.PagoRequestDTO;
-import pe.edu.cibertec.commondto.dto.PagoResponseDTO;
+import pe.edu.cibertec.servicepayment.dto.PagoRequestDTO;
+import pe.edu.cibertec.servicepayment.dto.PagoResponseDTO;
 import pe.edu.cibertec.servicepayment.model.Pago;
 
 public final class PagoMapper {

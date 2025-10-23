@@ -1,6 +1,6 @@
 package pe.edu.cibertec.servicecatalog.mapper;
 
-import pe.edu.cibertec.commondto.dto.CategoriaResponseDTO;
+import pe.edu.cibertec.servicecatalog.dto.CategoriaResponseDTO;
 import pe.edu.cibertec.servicecatalog.entity.Categoria;
 
 public class CategoriaMapper {

@@ -1,7 +1,7 @@
 package pe.edu.cibertec.serviceorder.mapper;
 
-import pe.edu.cibertec.commondto.dto.DetallePedidoRequestDTO;
-import pe.edu.cibertec.commondto.dto.DetallePedidoResponseDTO;
+import pe.edu.cibertec.serviceorder.dto.DetallePedidoRequestDTO;
+import pe.edu.cibertec.serviceorder.dto.DetallePedidoResponseDTO;
 import pe.edu.cibertec.serviceorder.model.DetallePedido;
 import pe.edu.cibertec.serviceorder.model.DetallePedidoId;
 import java.util.List;

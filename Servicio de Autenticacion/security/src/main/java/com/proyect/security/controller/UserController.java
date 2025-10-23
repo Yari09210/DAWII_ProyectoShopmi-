@@ -1,5 +1,6 @@
 package com.proyect.security.controller;
 
+import com.proyect.security.dto.UsuarioResponseDTO;
 import com.proyect.security.mapper.UserMapper;
 import com.proyect.security.service.RoleService;
 import com.proyect.security.service.UserService;
@@ -7,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
 import java.util.List;
 
 @RestController

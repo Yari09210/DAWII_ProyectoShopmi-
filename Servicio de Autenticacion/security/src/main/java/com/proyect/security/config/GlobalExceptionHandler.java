@@ -1,5 +1,6 @@
 package com.proyect.security.config;
 
+import com.proyect.security.dto.ApiResultado;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -10,7 +11,6 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import pe.edu.cibertec.commondto.dto.ApiResultado;
 import java.util.LinkedHashMap;
 import java.util.Map;
 

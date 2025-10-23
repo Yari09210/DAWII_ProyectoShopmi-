@@ -75,10 +75,3 @@ spring:
             - Path=/imagenes/productos/**
           filters:
             - StripPrefix=0
-
-        - id: imagenesmarcas
-          uri: http://localhost:8082
-          predicates:
-            - Path=/imagenes/marcas/**
-          filters:
-            - StripPrefix=0

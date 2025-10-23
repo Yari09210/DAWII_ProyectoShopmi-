@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import pe.edu.cibertec.commondto.dto.*;
+import pe.edu.cibertec.serviceproduct.dto.*;
 import pe.edu.cibertec.serviceproduct.feign.CategoriaClient;
 import pe.edu.cibertec.serviceproduct.feign.MarcaClient;
 import pe.edu.cibertec.serviceproduct.handler.FileStorageHandler;

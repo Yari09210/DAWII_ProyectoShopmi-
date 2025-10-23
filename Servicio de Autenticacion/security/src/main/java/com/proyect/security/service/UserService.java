@@ -1,14 +1,13 @@
 package com.proyect.security.service;
 
+import com.proyect.security.dto.UsuarioRequestDTO;
+import com.proyect.security.dto.UsuarioResponseDTO;
 import com.proyect.security.mapper.UserMapper;
 import com.proyect.security.model.User;
 import com.proyect.security.repository.RoleRepository;
 import com.proyect.security.repository.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import pe.edu.cibertec.commondto.dto.UsuarioRequestDTO;
-import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
 import java.util.List;
 import java.util.Optional;
 
