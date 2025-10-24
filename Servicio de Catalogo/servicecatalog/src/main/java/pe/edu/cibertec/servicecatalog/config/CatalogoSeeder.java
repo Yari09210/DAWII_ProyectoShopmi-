@@ -51,7 +51,7 @@ public class CatalogoSeeder {
             );
 
             categorias.forEach(cat ->
-                    categoriaRepository.findByNomCategoria(cat.getNombre())
+                    categoriaRepository.findByNombre(cat.getNombre())
                             .orElseGet(() -> categoriaRepository.save(cat))
             );
 
@@ -70,7 +70,7 @@ public class CatalogoSeeder {
             );
 
             marcas.forEach(m ->
-                    marcaRepository.findByNombreMarca(m.getNombre())
+                    marcaRepository.findByNombre(m.getNombre())
                             .orElseGet(() -> marcaRepository.save(m))
             );
 

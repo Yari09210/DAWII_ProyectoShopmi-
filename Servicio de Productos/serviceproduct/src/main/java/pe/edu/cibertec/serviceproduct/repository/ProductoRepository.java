@@ -27,5 +27,5 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             @Param("precioMax") Double precioMax
     );
     List<Producto> findTop5ByOrderByPreuniAsc();
-    Optional<Producto> findByNomProductoIgnoreCase(String nomProducto);
+    Optional<Producto> findByNomproductoIgnoreCase(String nomProducto);
 }

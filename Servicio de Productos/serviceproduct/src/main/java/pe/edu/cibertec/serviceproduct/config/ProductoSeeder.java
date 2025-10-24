@@ -87,7 +87,7 @@ public class ProductoSeeder {
             );
 
             for (Producto p : productos) {
-                productoRepository.findByNomProductoIgnoreCase(p.getNomproducto())
+                productoRepository.findByNomproductoIgnoreCase(p.getNomproducto())
                         .orElseGet(() -> productoRepository.save(p));
             }
 
