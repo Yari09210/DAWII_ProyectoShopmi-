@@ -1,12 +1,14 @@
 package pe.edu.cibertec.serviceorder.model;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "ESTADO_PEDIDO")
 @Data
+@Builder
 public class EstadoPedido {
 
     @Id

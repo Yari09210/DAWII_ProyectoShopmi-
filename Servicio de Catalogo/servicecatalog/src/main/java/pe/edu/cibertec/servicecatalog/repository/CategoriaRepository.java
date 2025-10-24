@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import pe.edu.cibertec.servicecatalog.entity.Categoria;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
     boolean existsByNombre(String nombre);
+    Optional<Categoria> findByNomCategoria(String nomCategoria);
 }

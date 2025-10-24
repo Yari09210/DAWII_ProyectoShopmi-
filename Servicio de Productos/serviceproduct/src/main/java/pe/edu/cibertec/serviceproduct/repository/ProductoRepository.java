@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import pe.edu.cibertec.serviceproduct.model.Producto;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
@@ -26,4 +27,5 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
             @Param("precioMax") Double precioMax
     );
     List<Producto> findTop5ByOrderByPreuniAsc();
+    Optional<Producto> findByNomProductoIgnoreCase(String nomProducto);
 }

@@ -1,12 +1,14 @@
 package pe.edu.cibertec.servicecatalog.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "MARCA")
 @Data
+@Builder
 public class Marca {
 
     @Id

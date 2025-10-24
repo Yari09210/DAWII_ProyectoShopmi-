@@ -2,13 +2,15 @@ package pe.edu.cibertec.serviceproduct.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
@@ -25,24 +27,30 @@ public class ImagenProductoController {
     private String bucketName;
 
     @GetMapping("/{filename}")
-    public ResponseEntity<byte[]> getImagen(@PathVariable String filename) {
+    public ResponseEntity<?> getImagen(@PathVariable String filename) {
         try {
             GetObjectRequest request = GetObjectRequest.builder()
                     .bucket(bucketName)
                     .key(filename)
                     .build();
 
-            ResponseInputStream<GetObjectResponse> s3Object = s3Client.getObject(request);
-            byte[] bytes = s3Object.readAllBytes();
+            ResponseBytes<GetObjectResponse> response = s3Client.getObjectAsBytes(request);
+            byte[] bytes = response.asByteArray();
 
             return ResponseEntity.ok()
                     .contentType(MediaType.IMAGE_JPEG)
                     .body(bytes);
 
         } catch (NoSuchKeyException e) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Imagen no encontrada en S3: " + filename);
+        } catch (SdkClientException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error de conexión con S3: " + e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al obtener la imagen: " + e.getMessage());
         }
     }
+
 }

@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8086
 
 spring:
   application:
@@ -21,56 +21,56 @@ spring:
             allowCredentials: true
       routes:
         - id: security
-          uri: http://localhost:8081
+          uri: http://auth-service2:8087
           predicates:
             - Path=/auth/**, /users/**
           filters:
             - StripPrefix=0
 
         - id: servicecategorias
-          uri: http://localhost:8082
+          uri: http://catalogo-service2:8088
           predicates:
             - Path=/categorias/**
           filters:
             - StripPrefix=0
 
         - id: servicemarcas
-          uri: http://localhost:8082
+          uri: http://catalogo-service2:8088
           predicates:
             - Path=/marcas/**
           filters:
             - StripPrefix=0
 
         - id: serviceorder
-          uri: http://localhost:8083
+          uri: http://pedidos-service2:8090
           predicates:
             - Path=/pedidos/**
           filters:
             - StripPrefix=0
 
         - id: serviceestado
-          uri: http://localhost:8083
+          uri: http://pedidos-service2:8090
           predicates:
             - Path=/estados/**
           filters:
             - StripPrefix=0
 
         - id: serviceproduct
-          uri: http://localhost:8084
+          uri: http://productos-service2:8089
           predicates:
             - Path=/productos/**
           filters:
             - StripPrefix=0
 
         - id: servicepayment
-          uri: http://localhost:8085
+          uri: http://pagos-service2:8091
           predicates:
             - Path=/pagos/**
           filters:
             - StripPrefix=0
 
         - id: imagenesproductos
-          uri: http://localhost:8084
+          uri: http://productos-service2:8089
           predicates:
             - Path=/imagenes/productos/**
           filters:

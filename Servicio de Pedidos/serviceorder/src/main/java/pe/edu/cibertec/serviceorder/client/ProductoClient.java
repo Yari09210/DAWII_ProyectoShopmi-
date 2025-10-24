@@ -7,7 +7,7 @@ import pe.edu.cibertec.serviceorder.config.FeignClientConfig;
 import pe.edu.cibertec.serviceorder.dto.ProductoResponseDTO;
 
 @FeignClient( name = "serviceproduct",
-              url = "http://localhost:8084/productos",
+              url = "http://localhost:8089/productos",
               configuration = FeignClientConfig.class)
 public interface ProductoClient {
     @GetMapping("/VerificarStock/{codProducto}/{cantidad}")

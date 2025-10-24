@@ -1,6 +1,7 @@
 package pe.edu.cibertec.serviceproduct.model;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 import org.hibernate.annotations.Generated;
 import org.hibernate.annotations.GenerationTime;
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "PRODUCTO")
 @Data
+@Builder
 public class Producto {
 
     @Id
