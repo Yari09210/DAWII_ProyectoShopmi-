@@ -8,7 +8,7 @@ import pe.edu.cibertec.serviceorder.dto.UsuarioResponseDTO;
 
 @FeignClient(
         name = "security",
-        url = "http://localhost:8081/users",
+        url = "http://auth-service2:8087/users",
         configuration = FeignClientConfig.class
 )
 public interface UsuarioClient {

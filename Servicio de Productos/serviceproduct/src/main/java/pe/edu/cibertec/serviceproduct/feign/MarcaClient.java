@@ -11,7 +11,7 @@ import java.util.List;
 
 @FeignClient(name = "servicecatalog",
              contextId = "marcaClient",
-             url = "http://localhost:8088/marcas/public",
+             url = "http://catalogo-service2:8088/marcas/public",
              configuration = FeignClientConfig.class)
 public interface MarcaClient {
 

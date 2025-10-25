@@ -10,7 +10,7 @@ import java.util.List;
 
 @FeignClient(name = "servicecatalog",
              contextId = "categoriaClient",
-             url = "http://localhost:8088/categorias/public",
+             url = "http://catalogo-service2:8088/categorias/public",
              configuration = FeignClientConfig.class)
 public interface CategoriaClient {
 
