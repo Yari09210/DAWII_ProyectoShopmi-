@@ -96,7 +96,7 @@ public class PedidoService {
             detallePedido.setCantidad(detalle.getCantidad());
             detallePedidoRepository.save(detallePedido);
 
-            precioTotal += producto.getPreUni();
+            precioTotal += producto.getPreUni() * detalle.getCantidad();
         }
         pedido.setPreciototal(precioTotal);
         var actualizado = pedidoRepository.save(pedido);
