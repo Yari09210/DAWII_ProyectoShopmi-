@@ -40,7 +40,6 @@ public class FileStorageHandler {
                     .bucket(bucketName)
                     .key(nombreFinal)
                     .contentType(archivo.getContentType())
-                    .acl(ObjectCannedACL.PUBLIC_READ) // opcional si quieres que sea pública
                     .build();
 
             s3Client.putObject(putRequest, RequestBody.fromInputStream(archivo.getInputStream(), archivo.getSize()));
