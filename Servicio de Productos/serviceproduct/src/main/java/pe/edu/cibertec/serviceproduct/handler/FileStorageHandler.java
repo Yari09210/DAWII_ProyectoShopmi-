@@ -1,27 +1,27 @@
 package pe.edu.cibertec.serviceproduct.handler;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.*;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.UUID;
 
 @Component
+@RequiredArgsConstructor
 public class FileStorageHandler {
 
-    @Value("${file.upload-dir}")
-    private String uploadDir;
+    private final S3Client s3Client;
+
+    @Value("${aws.s3.bucket}")
+    private String bucketName;
 
     public String guardarImagen(MultipartFile archivo) throws IOException {
         if (archivo == null || archivo.isEmpty()) {
             return null;
-        }
-
-        Path directorio = Paths.get(uploadDir);
-        if (!Files.exists(directorio)) {
-            Files.createDirectories(directorio);
         }
 
         String nombreOriginal = archivo.getOriginalFilename().trim();
@@ -32,28 +32,44 @@ public class FileStorageHandler {
             throw new IOException("Tipo de archivo no permitido: " + extension);
         }
 
-        Path rutaArchivo = directorio.resolve(nombreOriginal);
-        int contador = 1;
+        // Generar nombre único para evitar colisiones
+        String nombreFinal = UUID.randomUUID() + extension;
 
-        while (Files.exists(rutaArchivo)) {
-            String nombreSinExt = nombreOriginal.substring(0, nombreOriginal.lastIndexOf('.'));
-            nombreOriginal = nombreSinExt + "_" + contador + extension;
-            rutaArchivo = directorio.resolve(nombreOriginal);
-            contador++;
+        try {
+            PutObjectRequest putRequest = PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(nombreFinal)
+                    .contentType(archivo.getContentType())
+                    .acl(ObjectCannedACL.PUBLIC_READ) // opcional si quieres que sea pública
+                    .build();
+
+            s3Client.putObject(putRequest, RequestBody.fromInputStream(archivo.getInputStream(), archivo.getSize()));
+
+            return nombreFinal;
+
+        } catch (S3Exception e) {
+            throw new IOException("Error al subir archivo a S3: " + e.awsErrorDetails().errorMessage(), e);
         }
-
-        archivo.transferTo(rutaArchivo);
-        return nombreOriginal;
     }
 
+    /**
+     * Elimina una imagen del bucket S3.
+     */
     public void eliminarImagen(String nombreArchivo) {
         if (nombreArchivo == null || nombreArchivo.isEmpty()) return;
 
         try {
-            Path ruta = Paths.get(uploadDir).resolve(nombreArchivo);
-            Files.deleteIfExists(ruta);
-        } catch (IOException e) {
-            System.err.println("No se pudo eliminar la imagen: " + e.getMessage());
+            DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(nombreArchivo)
+                    .build();
+
+            s3Client.deleteObject(deleteRequest);
+
+        } catch (NoSuchKeyException e) {
+            System.err.println("No se encontró la imagen en S3: " + nombreArchivo);
+        } catch (S3Exception e) {
+            System.err.println("Error al eliminar de S3: " + e.awsErrorDetails().errorMessage());
         }
     }
 }
