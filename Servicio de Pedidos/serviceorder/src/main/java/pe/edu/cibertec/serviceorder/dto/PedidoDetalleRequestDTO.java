@@ -10,7 +10,5 @@ import java.util.List;
 public class PedidoDetalleRequestDTO {
     private Long codUsuario;
     private LocalDate fecPed;
-    private double precioTotal;
-    private Long codEstado;
     private List<DetallePedidoRequestDTO> DetallePedido;
 }

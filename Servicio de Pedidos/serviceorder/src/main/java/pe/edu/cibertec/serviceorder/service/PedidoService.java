@@ -58,7 +58,7 @@ public class PedidoService {
             throw new IllegalArgumentException("La fecha del pedido no es válida.");
         }
         int cantidadTotal = 0;
-
+        double precioTotal = 0.0;
         for (DetallePedidoRequestDTO detalle : request.getDetallePedido()) {
             Long codProducto = detalle.getCodProducto();
             int cantidad = detalle.getCantidad();
@@ -71,11 +71,12 @@ public class PedidoService {
         }
 
         var usuario = usuarioClient.findById(request.getCodUsuario());
-        var estadoPedido = estadoPedidoRepository.findById(request.getCodEstado())
+        var estadoPedido = estadoPedidoRepository.findByNomEstadoIgnoreCase("pendiente")
                 .orElseThrow(() -> new IllegalArgumentException("Estado no encontrado"));
         var pedido = PedidoMapper.toEntity(
                 request,
                 usuario.getNombre() + " " + usuario.getApellido(),
+                estadoPedido.getCodEstado(),
                 estadoPedido.getNomEstado(),
                 cantidadTotal
         );
@@ -94,8 +95,12 @@ public class PedidoService {
             detallePedido.setPreUni(producto.getPreUni());
             detallePedido.setCantidad(detalle.getCantidad());
             detallePedidoRepository.save(detallePedido);
+
+            precioTotal += producto.getPreUni();
         }
-        return PedidoMapper.toResponseDto(creado);
+        pedido.setPreciototal(precioTotal);
+        var actualizado = pedidoRepository.save(pedido);
+        return PedidoMapper.toResponseDto(actualizado);
     }
 
     @Transactional

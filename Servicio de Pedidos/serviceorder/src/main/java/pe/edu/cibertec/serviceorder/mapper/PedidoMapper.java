@@ -34,14 +34,14 @@ public final class PedidoMapper {
                 .build();
     }
 
-    public static Pedido toEntity(PedidoDetalleRequestDTO dto, String nombreCompletoUsuario, String nomEstado, int cantidadTotal) {
+    public static Pedido toEntity(PedidoDetalleRequestDTO dto, String nombreCompletoUsuario, Long codEstado, String nomEstado, int cantidadTotal) {
         if (dto == null) return null;
         return Pedido.builder()
                 .codusuario(dto.getCodUsuario())
                 .nomusuario(nombreCompletoUsuario)
                 .fecped(dto.getFecPed())
-                .preciototal(dto.getPrecioTotal())
-                .codEstado(dto.getCodEstado())
+                .preciototal(cantidadTotal)
+                .codEstado(codEstado)
                 .nomEstado(nomEstado)
                 .cantidad(cantidadTotal)
                 .build();
