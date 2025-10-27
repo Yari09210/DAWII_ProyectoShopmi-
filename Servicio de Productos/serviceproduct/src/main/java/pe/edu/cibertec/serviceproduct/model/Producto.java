@@ -1,14 +1,20 @@
 package pe.edu.cibertec.serviceproduct.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
-import org.springframework.format.annotation.DateTimeFormat;
-
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Generated;
+import org.hibernate.annotations.GenerationTime;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "PRODUCTO")
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Producto {
 
     @Id
@@ -40,23 +46,12 @@ public class Producto {
     @Column(name = "ESTPRODUCTO", nullable = false)
     private boolean estproducto;
 
-    @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm:ss")
-    @Column(name = "FECHACREACION")
+    @Generated(value = GenerationTime.ALWAYS)
+    @Column(name = "FECHACREACION", insertable = false, updatable = false)
     private LocalDateTime fechacreacion;
 
-    @DateTimeFormat(pattern = "dd-MM-yyyy HH:mm:ss")
-    @Column(name = "FECHAACTUALIZA")
+    @Generated(value = GenerationTime.ALWAYS)
+    @Column(name = "FECHAACTUALIZA", insertable = false, updatable = false)
     private LocalDateTime fechaactualiza;
-
-    public void actualizarProducto(Producto nuevoProducto) {
-        this.codcategoria = nuevoProducto.getCodcategoria();
-        this.imgproducto = nuevoProducto.getImgproducto();
-        this.nomproducto = nuevoProducto.getNomproducto();
-        this.descripcion = nuevoProducto.getDescripcion();
-        this.preuni = nuevoProducto.getPreuni();
-        this.codmarca = nuevoProducto.getCodmarca();
-        this.stock = nuevoProducto.getStock();
-        this.estproducto = nuevoProducto.isEstproducto();
-    }
 }
 

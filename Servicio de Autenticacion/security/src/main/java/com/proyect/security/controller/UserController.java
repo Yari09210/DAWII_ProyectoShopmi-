@@ -1,14 +1,13 @@
 package com.proyect.security.controller;
 
+import com.proyect.security.dto.UsuarioResponseDTO;
 import com.proyect.security.mapper.UserMapper;
-import com.proyect.security.model.User;
 import com.proyect.security.service.RoleService;
 import com.proyect.security.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import pe.edu.cibertec.commondto.dto.UsuarioResponseDTO;
 import java.util.List;
 
 @RestController
@@ -20,29 +19,20 @@ public class UserController {
     @Autowired
     private RoleService roleService;
 
-    @GetMapping("/findById/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
-    public ResponseEntity<List<UsuarioResponseDTO>> findById(@PathVariable Long id){
+    @GetMapping("/findAll")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<UsuarioResponseDTO>> findAll(){
         List<UsuarioResponseDTO> usersList = userService.findAll().stream()
-                                                            .map(UserMapper::convertToDTO).toList();
+                                                            .map(UserMapper::toDto).toList();
         return ResponseEntity.ok(usersList);
     }
 
-    @GetMapping("/findAll")
-    @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<UsuarioResponseDTO> findAll(@PathVariable Long id){
+    @GetMapping("/findById/{id}")
+    public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id){
         return userService.findById(id)
-                .map(UserMapper::convertToDTO)
+                .map(UserMapper::toDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-    }
-
-    // Habilitar / Deshabilitar usuario
-    @PatchMapping("/enable/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN')")
-    public ResponseEntity<UsuarioResponseDTO> enable(@PathVariable Long id, @RequestParam boolean enabled) {
-        User updatedUser = userService.enable(id, enabled);
-        return ResponseEntity.ok(UserMapper.convertToDTO(updatedUser));
     }
 
 }

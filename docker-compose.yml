@@ -1,0 +1,204 @@
+name: shopmi2   # 🔹 distinto del primer proyecto
+
+networks:
+  backend2:     # 🔹 red única
+    driver: bridge
+
+volumes:
+  mysql_data_2: # 🔹 volumen único
+  rabbitmq_data_2:
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql2    # 🔹 distinto nombre
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"           # 🔹 distinto del primer proyecto
+    volumes:
+      - mysql_data_2:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks:
+      - backend2
+    restart: always
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq2
+    ports:
+      - "5673:5672"   # 🔹 distinto al primer proyecto
+      - "15673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: shopmi2
+      RABBITMQ_DEFAULT_PASS: shopmi2
+    volumes:
+      - rabbitmq_data_2:/var/lib/rabbitmq
+    networks:
+      - backend2
+    restart: always
+
+  auth-service:
+    build:
+      context: "./Servicio de Autenticacion/security"
+      dockerfile: Dockerfile
+    container_name: auth-service2  # 🔹 distinto
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql2:3306/BD_SHOPMI_AUTENTICACION?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8087
+    ports:
+      - "8087:8087"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend2
+    restart: always
+
+  catalogo-service:
+    build:
+      context: "./Servicio de Catalogo/servicecatalog"
+      dockerfile: Dockerfile
+    container_name: catalogo-service2
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql2:3306/BD_SHOPMI_CATALOGO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8088
+    ports:
+      - "8088:8088"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend2
+    restart: always
+
+  productos-service:
+    build:
+      context: "./Servicio de Productos/serviceproduct"
+      dockerfile: Dockerfile
+    container_name: productos-service2
+    env_file:
+      - credenciales.env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql2:3306/BD_SHOPMI_PRODUCTO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8089
+
+      # RabbitMQ
+      SPRING_RABBITMQ_HOST: rabbitmq2
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: shopmi2
+      SPRING_RABBITMQ_PASSWORD: shopmi2
+
+      # AWS CONFIG
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET}
+      AWS_REGION: us-east-2
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+    ports:
+      - "8089:8089"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend2
+    restart: always
+
+  pedidos-service:
+    build:
+      context: "./Servicio de Pedidos/serviceorder"
+      dockerfile: Dockerfile
+    container_name: pedidos-service2
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql2:3306/BD_SHOPMI_PEDIDO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8090
+
+      # RabbitMQ
+      SPRING_RABBITMQ_HOST: rabbitmq2
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: shopmi2
+      SPRING_RABBITMQ_PASSWORD: shopmi2
+    ports:
+      - "8090:8090"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend2
+    restart: always
+
+  pagos-service:
+    build:
+      context: "./Servicio de Pagos/servicepayment"
+      dockerfile: Dockerfile
+    container_name: pagos-service2
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql2:3306/BD_SHOPMI_PAGO?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: shopmi
+      SPRING_DATASOURCE_PASSWORD: shopmi
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SERVER_PORT: 8091
+
+      # RabbitMQ
+      SPRING_RABBITMQ_HOST: rabbitmq2
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: shopmi2
+      SPRING_RABBITMQ_PASSWORD: shopmi2
+    ports:
+      - "8091:8091"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - backend2
+    restart: always
+
+  gateway:
+    build:
+      context: "./Servicio Gateway/gateway-service"
+      dockerfile: Dockerfile
+    container_name: api-gateway2
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8086
+      URL_AUTH: "http://auth-service2:8087"
+      URL_CATALOGO: "http://catalogo-service2:8088"
+      URL_PRODUCTOS: "http://productos-service2:8089"
+      URL_PEDIDOS: "http://pedidos-service2:8090"
+      URL_PAGOS: "http://pagos-service2:8091"
+    ports:
+      - "8086:8086"   # 🔹 distinto al gateway del primer proyecto
+    depends_on:
+      - auth-service
+      - catalogo-service
+      - productos-service
+      - pedidos-service
+      - pagos-service
+    networks:
+      - backend2
+    restart: always

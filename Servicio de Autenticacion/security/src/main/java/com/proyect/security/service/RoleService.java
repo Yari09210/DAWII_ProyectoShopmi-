@@ -4,7 +4,6 @@ import com.proyect.security.model.Role;
 import com.proyect.security.repository.RoleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.Optional;
 
 @Service

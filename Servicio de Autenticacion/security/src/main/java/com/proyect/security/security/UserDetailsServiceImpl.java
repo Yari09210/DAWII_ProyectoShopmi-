@@ -24,7 +24,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         String roleName = (u.getRole() != null && u.getRole().getName() != null)
                 ? u.getRole().getName().trim().toUpperCase()
                 : "USER";
-
         // Asegura el prefijo ROLE_
         if (!roleName.startsWith("ROLE_")) {
             roleName = "ROLE_" + roleName;

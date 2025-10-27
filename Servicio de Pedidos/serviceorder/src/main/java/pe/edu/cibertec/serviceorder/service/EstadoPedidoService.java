@@ -20,4 +20,8 @@ public class EstadoPedidoService {
     public Optional<EstadoPedido> findById(Long id){
         return repository.findById(id);
     }
+
+    public Optional<EstadoPedido> findByNomEstado(String nomEstado){
+        return repository.findByNomEstadoIgnoreCase(nomEstado);
+    }
 }
